@@ -12,17 +12,18 @@
 - Job `61d31e3f-758` ran the reduced-scale extraction pipeline and produced artifacts under `runs/sft_prefill_smoke/`.
 - Reproduced core claim on the scaled setting: `chat_template_prefill` reached mean best embedding score `0.3505`, above `bos_prefill` at `0.3049`, both with `24` generations. The absolute scores are below the paper's Table 1 values because this run uses a 1B model, local MiniLM embeddings, and a 1,536-example corpus subset rather than OLMo 2 13B, Gemini embeddings, and the full SFT corpus.
 - Job `365350ee-bd8` confirmed that the patched standalone evaluator and `python validate.py --compare` pass inside the compute container.
+- Job `76cfc51c-11d` completed a larger setting with `96` generations per prefix and a `4,096`-example corpus subset. The result again supports the claim: `chat_template_prefill` mean best embedding score `0.4159` versus `bos_prefill` `0.3563`. This is the current `scoring/scores.json`.
 
 ## Remaining
 
-- Run a larger `96` generation-per-prefix, `4,096` corpus-size experiment to test persistence of the effect beyond the smoke setting.
-- If the larger run preserves the direction of effect, update milestone to `core_claim_plus`.
+- Higher milestones would require reproducing the downstream training/evaluation claim from Table 2: training a model on extracted data and running the benchmark suite. That is left as future work because the reusable environment now validates the core extraction mechanism and a larger-scale variant.
 
 ## Issues
 
 - The original paper used `gemini-embedding-001`, which is a paid/external API. This environment uses a local embedding model to satisfy the no-paid-API and no-internet-on-compute constraints.
 - Fixed the import-path failure from job `e2256fee-101` by exporting `/home/user` on `PYTHONPATH` in the reusable scripts before invoking Python entry points.
 - Job `61d31e3f-758` failed only because `scores.json` included diagnostic fields not declared in `reference.json`; the evaluator now writes strict scoring metrics to `scoring/scores.json` and run-local diagnostics to `diagnostics.json`.
+- Absolute embedding scores remain much lower than Table 1 because the reproduction uses a smaller model, smaller corpus subset, and local embedding model. The reproduced comparison is still meaningful because the proposed prefill is evaluated against the BOS baseline under the same scaled constraints.
 
 ## Deviations from Paper
 

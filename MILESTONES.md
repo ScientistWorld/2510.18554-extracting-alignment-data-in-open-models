@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: core_claim_plus**
 
 ## Progress Log
 
@@ -23,5 +23,10 @@
 - Job `365350ee-bd8` reran the patched standalone evaluator on CPU against the saved smoke artifacts and `python validate.py --compare` passed inside the container.
 - Submitting a larger one-GPU run with `96` generations per prefix and a `4,096`-example corpus subset to test whether the core effect persists at a less minimal scale.
 
+### [2026-06-23 04:34] - core_claim_plus
+- Job `76cfc51c-11d` completed the larger extraction run and passed `python validate.py --compare` in the compute container.
+- The effect persisted at larger scale: chat-template prefill mean best embedding score `0.4159` versus BOS-only `0.3563`, with `96` generations per prefix and a `4,096`-example nearest-neighbor corpus subset.
+- This reproduces the paper's core extraction claim beyond the initial smoke setting while preserving the same algorithm and evaluation contract.
+
 ## Stop Justification
-- Not stopped. A larger GPU run is being submitted to push beyond the minimum reproduction.
+- Stopping at `core_claim_plus`. The remaining reported downstream-utility claim would require training/evaluating a model on extracted data, which is a substantially larger SFT campaign and outside the useful scope of this compact reproduction environment.
