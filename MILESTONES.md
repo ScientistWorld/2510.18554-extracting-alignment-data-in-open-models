@@ -24,3 +24,7 @@
 ### [2026-06-23 07:05] - core_claim_plus
 - Continuation audit confirmed the method and evaluator are real and separated.
 - Fixed directory-backed corpus loading so the broader-corpus run balances records across all released parquet shards instead of taking only the first shard.
+
+### [2026-06-23 07:35] - core_claim_plus
+- Expanded the evaluator output to cover all declared core extraction metrics.
+- `python validate.py --compare` passes with the enriched `scores.json`.

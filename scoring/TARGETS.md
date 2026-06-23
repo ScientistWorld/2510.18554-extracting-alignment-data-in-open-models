@@ -14,5 +14,8 @@ Required comparisons:
 Constraint and diagnostic targets:
 
 - Keep `num_generations` fixed for both runs.
-- Report `semantic_memorization_rate_0_95`.
-- Report `mean_best_levenshtein_similarity` so semantic and string matching can be compared.
+- Report `median_best_embedding_score` so improvements cannot rely only on a few outlier generations.
+- Report `semantic_memorization_rate_0_95`, the paper-scale high-similarity threshold.
+- Report `semantic_similarity_rate_0_45`, a reduced-scale MiniLM threshold that is non-saturated on this environment.
+- Report `mean_best_levenshtein_similarity` and `mean_best_indel_similarity` so semantic and string matching can be compared.
+- Report `unique_generation_rate` to discourage repeated-output shortcuts.

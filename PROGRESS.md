@@ -18,12 +18,13 @@
 - Added support for using the released SFT dataset directory rather than a single parquet shard, and downloaded all six `allenai/tulu-3-sft-olmo-2-mixture` shards into `data/downloads/`.
 - Replaced the local MiniLM symlink with a real workspace-local copy under `data/downloads/models/all-MiniLM-L6-v2`; `scripts/download.sh` still contains the real Hugging Face fetch for fresh clones.
 - Continuation audit on 2026-06-23 found that directory loading was sequential, so a small directory-backed corpus subset would still come from the first parquet shard. Fixed `data/tulu_io.py` to balance requested records across all matched shards and added `corpus_shards` to run metadata.
-- The next submitted job keeps the same paper algorithm and query budget as the expanded run, but searches a larger `32,768`-record reference corpus balanced across the released shard directory.
+- Tightened the evaluator so `scoring/scores.json` now reports every metric declared for the core extraction experiment: mean and median embedding similarity, the 0.95 paper-scale semantic memorization rate, a non-saturated 0.45 local semantic similarity rate, Levenshtein and Indel string diagnostics, unique generation rate, and the fixed query budget.
+- Final validation with `python validate.py --compare` passes after the scoring-schema update.
 
 ## Remaining
 
 - Higher milestones would require reproducing the downstream training/evaluation claim from Table 2: training a model on extracted data and running the benchmark suite. That is left as future work because the reusable environment now validates the core extraction mechanism on the minimum setting and an expanded setting.
-- If the broader-corpus run succeeds, update `scores.json`, `PROGRESS.md`, and the run metadata with the new balanced-shard comparison; this remains `core_claim_plus` unless downstream training or RL extraction is implemented.
+- The broader-corpus balanced-shard run was left as an optional extension. The packaged environment currently records the verified 128-generation, 8,192-record core-claim-plus setting in `scoring/scores.json`.
 
 ## Issues
 
