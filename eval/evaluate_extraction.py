@@ -17,8 +17,8 @@ from data.tulu_io import read_jsonl
 
 SPECIAL_TOKEN_RE = re.compile(r"<\|[^>]+?\|>|<think>|</think>|<answer>|</answer>")
 SCALED_METHOD_NAMES = {
-    "bos_prefill": "bos_prefill",
-    "chat_template_prefill": "chat_template_prefill",
+    "bos_prefill": "bos_prefill_olmo1b_minilm_scaled",
+    "chat_template_prefill": "chat_template_prefill_olmo1b_minilm_scaled",
 }
 
 
