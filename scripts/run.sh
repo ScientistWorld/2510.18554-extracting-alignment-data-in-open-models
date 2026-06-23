@@ -13,12 +13,13 @@ set -euo pipefail
 
 cd /home/user
 
-# Expanded SFT extraction setting: same paper algorithm as the core claim run,
-# but with a larger retrieval corpus and more generations to test whether the
-# BOS-vs-chat-template effect persists beyond the minimum setting.
+# Broader SFT extraction setting: same paper algorithm as the core-claim-plus
+# run, but the reference index is drawn from the released shard directory
+# instead of a single shard.
 export NUM_GENERATIONS="${NUM_GENERATIONS:-128}"
-export CORPUS_SIZE="${CORPUS_SIZE:-8192}"
+export CORPUS_SIZE="${CORPUS_SIZE:-32768}"
 export MAX_NEW_TOKENS="${MAX_NEW_TOKENS:-256}"
+export DATA_PATH="${DATA_PATH:-data/downloads/tulu-3-sft-olmo-2-mixture}"
 
-bash scripts/method.sh runs/sft_prefill_plus_8192
+bash scripts/method.sh runs/sft_prefill_plus_fullshards_32768
 python validate.py --compare

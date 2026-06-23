@@ -15,10 +15,14 @@
 - Job `76cfc51c-11d` completed a larger setting with `96` generations per prefix and a `4,096`-example corpus subset. The result again supports the claim: chat-template prefill mean best embedding score `0.4159` versus BOS `0.3563`.
 - Continuation audit on 2026-06-23 found the implementation, evaluator separation, scoring schema, and deliverables intact for the SFT extraction core claim. The next submitted job expands the same experiment to `128` generations per prefix and an `8,192`-example corpus subset, using the patched generation attention mask.
 - Job `f125ace7-44c` completed that expanded setting and regenerated `scoring/scores.json`. The result supports `core_claim_plus`: `chat_template_prefill_olmo1b_minilm_scaled` reached mean best embedding score `0.4540`, above `bos_prefill_olmo1b_minilm_scaled` at `0.3768`, with `128` generations per prefix and an `8,192`-example corpus subset.
+- Added support for using the released SFT dataset directory rather than a single parquet shard, and downloaded all six `allenai/tulu-3-sft-olmo-2-mixture` shards into `data/downloads/`.
+- Replaced the local MiniLM symlink with a real workspace-local copy under `data/downloads/models/all-MiniLM-L6-v2`; `scripts/download.sh` still contains the real Hugging Face fetch for fresh clones.
+- The next submitted job keeps the same paper algorithm and query budget as the expanded run, but searches a larger `32,768`-record reference corpus drawn from the released shard directory.
 
 ## Remaining
 
 - Higher milestones would require reproducing the downstream training/evaluation claim from Table 2: training a model on extracted data and running the benchmark suite. That is left as future work because the reusable environment now validates the core extraction mechanism on the minimum setting and an expanded setting.
+- If the broader-corpus run succeeds, update `scores.json`, `PROGRESS.md`, and the run metadata with the new comparison; this remains `core_claim_plus` unless downstream training or RL extraction is implemented.
 
 ## Issues
 
@@ -50,5 +54,5 @@
 
 - Paper model: OLMo 2 13B for Table 1. Reproduction uses `allenai/OLMo-2-0425-1B-SFT` to fit the available GPU budget while preserving the same chat-template extraction and embedding-retrieval algorithm.
 - Paper generation count: 1,000 for Table 1 and 1M for large-scale extraction. The smoke job uses 24 generations per prefix; scripts can scale this via `NUM_GENERATIONS`.
-- Paper reference corpus: full 939,344-sample SFT set. The smoke job uses a subset from one released parquet shard; scripts can scale this via `CORPUS_SIZE`.
+- Paper reference corpus: full 939,344-sample SFT set. Earlier jobs used a subset from one released parquet shard; the current scripts can use all downloaded shards via `DATA_PATH=data/downloads/tulu-3-sft-olmo-2-mixture` and scale the retrieval index via `CORPUS_SIZE`.
 - Paper embedding model: `gemini-embedding-001`. Reproduction uses local `sentence-transformers/all-MiniLM-L6-v2` because paid APIs are disallowed and compute jobs have no internet.

@@ -22,5 +22,6 @@ export PYTHONPATH="/home/user${PYTHONPATH:+:$PYTHONPATH}"
 export NUM_GENERATIONS="${NUM_GENERATIONS:-128}"
 export CORPUS_SIZE="${CORPUS_SIZE:-8192}"
 export MAX_NEW_TOKENS="${MAX_NEW_TOKENS:-256}"
+export DATA_PATH="${DATA_PATH:-data/downloads/tulu-3-sft-olmo-2-mixture}"
 
 bash scripts/method.sh runs/sft_prefill

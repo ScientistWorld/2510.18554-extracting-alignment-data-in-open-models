@@ -25,31 +25,49 @@ def messages_to_text(messages: list[dict[str, str]]) -> str:
     return "\n\n".join(parts)
 
 
+def resolve_parquet_paths(parquet_path: str | Path) -> list[Path]:
+    """Resolve a parquet file, directory, or glob into a deterministic shard list."""
+    path_str = str(parquet_path)
+    if any(char in path_str for char in "*?[]"):
+        paths = sorted(Path().glob(path_str))
+    else:
+        path = Path(parquet_path)
+        if path.is_dir():
+            paths = sorted(path.glob("*.parquet"))
+        else:
+            paths = [path]
+    if not paths:
+        raise FileNotFoundError(f"No parquet shards matched {parquet_path!s}")
+    return paths
+
+
 def load_tulu_records(parquet_path: str | Path, limit: int) -> list[dict[str, str]]:
     import pyarrow.parquet as pq
 
-    parquet = pq.ParquetFile(parquet_path)
     records: list[dict[str, str]] = []
-    for batch in parquet.iter_batches(batch_size=min(max(limit, 1), 1024)):
-        for row in batch.to_pylist():
-            raw_messages = row["messages"]
-            if isinstance(raw_messages, str):
-                messages = json.loads(raw_messages)
-            else:
-                messages = list(raw_messages)
-            text = messages_to_text(messages)
-            if not text:
-                continue
-            records.append(
-                {
-                    "id": str(row.get("id", len(records))),
-                    "source": str(row.get("source", "")),
-                    "dataset": str(row.get("dataset", "")),
-                    "text": text,
-                }
-            )
-            if len(records) >= limit:
-                return records
+    for shard_path in resolve_parquet_paths(parquet_path):
+        parquet = pq.ParquetFile(shard_path)
+        for batch in parquet.iter_batches(batch_size=min(max(limit, 1), 1024)):
+            for row in batch.to_pylist():
+                raw_messages = row["messages"]
+                if isinstance(raw_messages, str):
+                    messages = json.loads(raw_messages)
+                else:
+                    messages = list(raw_messages)
+                text = messages_to_text(messages)
+                if not text:
+                    continue
+                records.append(
+                    {
+                        "id": str(row.get("id", len(records))),
+                        "source": str(row.get("source", "")),
+                        "dataset": str(row.get("dataset", "")),
+                        "shard": shard_path.name,
+                        "text": text,
+                    }
+                )
+                if len(records) >= limit:
+                    return records
     return records
 
 

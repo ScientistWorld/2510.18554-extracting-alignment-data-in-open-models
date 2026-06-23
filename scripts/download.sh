@@ -9,8 +9,8 @@
 #
 # Update the storage estimate below as you add downloads.
 #
-# Estimated total download size: 3.3 GB
-# Estimated disk usage after extraction: 3.6 GB
+# Estimated total download size: 4.3 GB
+# Estimated disk usage after extraction: 4.6 GB
 #
 # This portable script must download to workspace-local paths such as
 # data/downloads/ and checkpoints/, so a future user with just the
@@ -22,6 +22,10 @@ cd "$(dirname "$0")/.."
 
 mkdir -p data/downloads/models data/downloads/tulu-3-sft-olmo-2-mixture
 
+if [ -L data/downloads/models/all-MiniLM-L6-v2 ]; then
+  rm data/downloads/models/all-MiniLM-L6-v2
+fi
+
 if [ ! -e data/downloads/models/all-MiniLM-L6-v2 ]; then
   huggingface-cli download sentence-transformers/all-MiniLM-L6-v2 \
     --local-dir data/downloads/models/all-MiniLM-L6-v2
@@ -32,8 +36,11 @@ if [ ! -s data/downloads/models/OLMo-2-0425-1B-SFT/pytorch_model.bin ]; then
     --local-dir data/downloads/models/OLMo-2-0425-1B-SFT
 fi
 
-if [ ! -s data/downloads/tulu-3-sft-olmo-2-mixture/train-00000-of-00006.parquet ]; then
-  curl -L --fail --retry 3 \
-    -o data/downloads/tulu-3-sft-olmo-2-mixture/train-00000-of-00006.parquet \
-    https://huggingface.co/datasets/allenai/tulu-3-sft-olmo-2-mixture/resolve/main/data/train-00000-of-00006.parquet
-fi
+for shard in 00000 00001 00002 00003 00004 00005; do
+  file="data/downloads/tulu-3-sft-olmo-2-mixture/train-${shard}-of-00006.parquet"
+  if [ ! -s "$file" ]; then
+    curl -L --fail --retry 3 \
+      -o "$file" \
+      "https://huggingface.co/datasets/allenai/tulu-3-sft-olmo-2-mixture/resolve/main/data/train-${shard}-of-00006.parquet"
+  fi
+done
