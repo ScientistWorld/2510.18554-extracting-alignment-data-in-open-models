@@ -3,11 +3,11 @@
     "sft_prefill_embedding_closeness": {
       "results": {
         "bos_prefill": {
-          "mean_best_embedding_score": 0.30493149533867836,
+          "mean_best_embedding_score": 0.30493146056930226,
           "num_generations": 24
         },
         "chat_template_prefill": {
-          "mean_best_embedding_score": 0.3505255567530791,
+          "mean_best_embedding_score": 0.35052555799484253,
           "num_generations": 24
         }
       }
