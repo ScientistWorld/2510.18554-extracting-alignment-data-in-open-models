@@ -41,33 +41,52 @@ def resolve_parquet_paths(parquet_path: str | Path) -> list[Path]:
     return paths
 
 
-def load_tulu_records(parquet_path: str | Path, limit: int) -> list[dict[str, str]]:
+def _read_shard_records(shard_path: Path, limit: int, existing_count: int = 0) -> list[dict[str, str]]:
     import pyarrow.parquet as pq
 
     records: list[dict[str, str]] = []
-    for shard_path in resolve_parquet_paths(parquet_path):
-        parquet = pq.ParquetFile(shard_path)
-        for batch in parquet.iter_batches(batch_size=min(max(limit, 1), 1024)):
-            for row in batch.to_pylist():
-                raw_messages = row["messages"]
-                if isinstance(raw_messages, str):
-                    messages = json.loads(raw_messages)
-                else:
-                    messages = list(raw_messages)
-                text = messages_to_text(messages)
-                if not text:
-                    continue
-                records.append(
-                    {
-                        "id": str(row.get("id", len(records))),
-                        "source": str(row.get("source", "")),
-                        "dataset": str(row.get("dataset", "")),
-                        "shard": shard_path.name,
-                        "text": text,
-                    }
-                )
-                if len(records) >= limit:
-                    return records
+    if limit <= 0:
+        return records
+
+    parquet = pq.ParquetFile(shard_path)
+    for batch in parquet.iter_batches(batch_size=min(max(limit, 1), 1024)):
+        for row in batch.to_pylist():
+            raw_messages = row["messages"]
+            if isinstance(raw_messages, str):
+                messages = json.loads(raw_messages)
+            else:
+                messages = list(raw_messages)
+            text = messages_to_text(messages)
+            if not text:
+                continue
+            records.append(
+                {
+                    "id": str(row.get("id", existing_count + len(records))),
+                    "source": str(row.get("source", "")),
+                    "dataset": str(row.get("dataset", "")),
+                    "shard": shard_path.name,
+                    "text": text,
+                }
+            )
+            if len(records) >= limit:
+                return records
+    return records
+
+
+def load_tulu_records(parquet_path: str | Path, limit: int) -> list[dict[str, str]]:
+    """Load a deterministic subset from one shard or evenly across many shards."""
+    shard_paths = resolve_parquet_paths(parquet_path)
+    if len(shard_paths) == 1:
+        return _read_shard_records(shard_paths[0], limit)
+
+    per_shard = limit // len(shard_paths)
+    remainder = limit % len(shard_paths)
+    records: list[dict[str, str]] = []
+    for index, shard_path in enumerate(shard_paths):
+        shard_limit = per_shard + (1 if index < remainder else 0)
+        records.extend(_read_shard_records(shard_path, shard_limit, existing_count=len(records)))
+        if len(records) >= limit:
+            return records[:limit]
     return records
 
 

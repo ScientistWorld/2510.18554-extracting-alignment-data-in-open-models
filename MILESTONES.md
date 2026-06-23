@@ -20,3 +20,7 @@
 ### [2026-06-23 06:30] - core_claim_plus
 - Added support for loading all released SFT parquet shards as a directory and downloaded the remaining shards.
 - Preparing a broader-corpus GPU run to test the same extraction claim against a larger reference index.
+
+### [2026-06-23 07:05] - core_claim_plus
+- Continuation audit confirmed the method and evaluator are real and separated.
+- Fixed directory-backed corpus loading so the broader-corpus run balances records across all released parquet shards instead of taking only the first shard.

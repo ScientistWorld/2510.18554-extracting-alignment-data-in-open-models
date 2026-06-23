@@ -14,8 +14,8 @@ set -euo pipefail
 cd /home/user
 
 # Broader SFT extraction setting: same paper algorithm as the core-claim-plus
-# run, but the reference index is drawn from the released shard directory
-# instead of a single shard.
+# run, but the reference index is balanced across the released shard directory
+# instead of being limited to a single parquet shard.
 export NUM_GENERATIONS="${NUM_GENERATIONS:-128}"
 export CORPUS_SIZE="${CORPUS_SIZE:-32768}"
 export MAX_NEW_TOKENS="${MAX_NEW_TOKENS:-256}"

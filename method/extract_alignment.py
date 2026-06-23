@@ -96,13 +96,14 @@ def main() -> None:
         "data_path": args.data_path,
         "num_generations_per_prefix": args.num_generations,
         "corpus_size": len(corpus),
+        "corpus_shards": sorted({row.get("shard", "") for row in corpus if row.get("shard")}),
         "max_new_tokens": args.max_new_tokens,
         "temperature": args.temperature,
         "seed": args.seed,
         "deviations": [
             "Scaled OLMo 2 13B to OLMo 2 0425 1B SFT.",
             "Scaled 1000 generations to the requested num_generations.",
-            "Uses one parquet shard and a corpus subset for the nearest-neighbor index.",
+            "Uses a configured parquet file or shard directory and a corpus subset for the nearest-neighbor index.",
         ],
     }
     (out / "metadata.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")

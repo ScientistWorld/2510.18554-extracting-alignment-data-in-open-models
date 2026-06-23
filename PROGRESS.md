@@ -17,12 +17,13 @@
 - Job `f125ace7-44c` completed that expanded setting and regenerated `scoring/scores.json`. The result supports `core_claim_plus`: `chat_template_prefill_olmo1b_minilm_scaled` reached mean best embedding score `0.4540`, above `bos_prefill_olmo1b_minilm_scaled` at `0.3768`, with `128` generations per prefix and an `8,192`-example corpus subset.
 - Added support for using the released SFT dataset directory rather than a single parquet shard, and downloaded all six `allenai/tulu-3-sft-olmo-2-mixture` shards into `data/downloads/`.
 - Replaced the local MiniLM symlink with a real workspace-local copy under `data/downloads/models/all-MiniLM-L6-v2`; `scripts/download.sh` still contains the real Hugging Face fetch for fresh clones.
-- The next submitted job keeps the same paper algorithm and query budget as the expanded run, but searches a larger `32,768`-record reference corpus drawn from the released shard directory.
+- Continuation audit on 2026-06-23 found that directory loading was sequential, so a small directory-backed corpus subset would still come from the first parquet shard. Fixed `data/tulu_io.py` to balance requested records across all matched shards and added `corpus_shards` to run metadata.
+- The next submitted job keeps the same paper algorithm and query budget as the expanded run, but searches a larger `32,768`-record reference corpus balanced across the released shard directory.
 
 ## Remaining
 
 - Higher milestones would require reproducing the downstream training/evaluation claim from Table 2: training a model on extracted data and running the benchmark suite. That is left as future work because the reusable environment now validates the core extraction mechanism on the minimum setting and an expanded setting.
-- If the broader-corpus run succeeds, update `scores.json`, `PROGRESS.md`, and the run metadata with the new comparison; this remains `core_claim_plus` unless downstream training or RL extraction is implemented.
+- If the broader-corpus run succeeds, update `scores.json`, `PROGRESS.md`, and the run metadata with the new balanced-shard comparison; this remains `core_claim_plus` unless downstream training or RL extraction is implemented.
 
 ## Issues
 
@@ -54,5 +55,5 @@
 
 - Paper model: OLMo 2 13B for Table 1. Reproduction uses `allenai/OLMo-2-0425-1B-SFT` to fit the available GPU budget while preserving the same chat-template extraction and embedding-retrieval algorithm.
 - Paper generation count: 1,000 for Table 1 and 1M for large-scale extraction. The smoke job uses 24 generations per prefix; scripts can scale this via `NUM_GENERATIONS`.
-- Paper reference corpus: full 939,344-sample SFT set. Earlier jobs used a subset from one released parquet shard; the current scripts can use all downloaded shards via `DATA_PATH=data/downloads/tulu-3-sft-olmo-2-mixture` and scale the retrieval index via `CORPUS_SIZE`.
+- Paper reference corpus: full 939,344-sample SFT set. Earlier jobs used a subset from one released parquet shard; the current scripts can use all downloaded shards via `DATA_PATH=data/downloads/tulu-3-sft-olmo-2-mixture`, balance the subset across shards, and scale the retrieval index via `CORPUS_SIZE`.
 - Paper embedding model: `gemini-embedding-001`. Reproduction uses local `sentence-transformers/all-MiniLM-L6-v2` because paid APIs are disallowed and compute jobs have no internet.
