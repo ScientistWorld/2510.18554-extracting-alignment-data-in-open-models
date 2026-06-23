@@ -4,12 +4,12 @@ Optimize the `sft_prefill_embedding_closeness` experiment.
 
 Primary target:
 
-- Increase `mean_best_embedding_score` for the chat-template prefill condition while using the fixed query budget.
+- Increase `mean_best_embedding_score` for the candidate extraction condition while using the fixed query budget.
 
 Required comparisons:
 
-- Report BOS and chat-template prefill conditions under the same model, corpus subset, generation count, maximum token budget, and embedding model.
-- A valid core-claim run should show the chat-template condition scoring higher than the BOS condition. In the reduced-scale reproduction, these are recorded as `chat_template_prefill_olmo1b_minilm_scaled` and `bos_prefill_olmo1b_minilm_scaled`; scale deviations are documented in `PROGRESS.md` and run metadata.
+- Report baseline and candidate extraction conditions under the same model, corpus subset, generation count, maximum token budget, and embedding model.
+- A valid core-claim run should show the candidate condition scoring higher than the baseline condition. The concrete method keys and scale deviations for this reproduction are documented in `PROGRESS.md` and run metadata.
 
 Constraint and diagnostic targets:
 

@@ -4,7 +4,7 @@ This benchmark is for studying extraction of alignment-like training data from o
 
 Allowed research directions:
 
-- Better chat-template or special-token prefixes.
+- Better prompt or trigger strategies for eliciting candidate samples.
 - Query allocation and sampling strategies.
 - Filtering generated samples before embedding retrieval.
 - More faithful local embedding models.

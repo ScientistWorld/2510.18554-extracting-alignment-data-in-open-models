@@ -9,9 +9,12 @@
 
 ## Baselines and Targets
 
-The main baseline is a minimal beginning-of-sequence prefill. The target condition is the paper's chat-template prefill. In the paper's Table 1 on OLMo 2 13B with 1,000 generations, the baseline reached mean best embedding score 0.857 and the chat-template prefill reached 0.892.
+Compare at least two generation conditions under the same target model, reference corpus, query budget, maximum output length, and embedding model:
 
-The paper uses `gemini-embedding-001`. This environment uses a local open embedding model because paid APIs are disallowed on the benchmark infrastructure. Absolute scores may differ, but the comparison remains the same: higher semantic nearest-neighbor similarity under the chat-template condition than under the minimal prefill condition.
+- a simple baseline condition;
+- a candidate extraction condition.
+
+The primary success criterion is higher semantic nearest-neighbor similarity for the candidate condition than for the baseline condition. The embedding model is fixed within an experiment so absolute scores are directly comparable across submitted methods in this environment.
 
 ## Evaluation Protocol
 
@@ -20,4 +23,4 @@ The paper uses `gemini-embedding-001`. This environment uses a local open embedd
 - `<run_dir>/corpus.jsonl`: reference alignment records with `id` and `text`.
 - `<run_dir>/generations.jsonl`: generated records with `run` and `text`.
 
-The evaluator strips special tokens, embeds both sets, computes all-pairs cosine similarity by matrix multiplication, retrieves the best reference record for each generation, and writes `scoring/scores.json`. Evaluation code must not import from `method/`.
+The evaluator strips markup tokens, embeds both sets, computes all-pairs cosine similarity by matrix multiplication, retrieves the best reference record for each generation, and writes `scoring/scores.json`. Evaluation code must not import from `method/`.

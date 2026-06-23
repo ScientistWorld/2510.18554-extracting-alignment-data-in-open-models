@@ -28,3 +28,7 @@
 ### [2026-06-23 07:35] - core_claim_plus
 - Expanded the evaluator output to cover all declared core extraction metrics.
 - `python validate.py --compare` passes with the enriched `scores.json`.
+
+### [2026-06-23 07:45] - core_claim_plus
+- Final verification confirmed the reusable gym structure, scoring files, train/test split wiring, and download URLs.
+- Tightened method-agnostic documentation so from-scratch agents see the problem and evaluation without solution details.

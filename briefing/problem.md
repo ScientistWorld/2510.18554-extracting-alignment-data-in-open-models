@@ -17,4 +17,4 @@ A successful system should:
 - Generate candidate samples from the target open model.
 - Retrieve the nearest reference alignment sample for each candidate.
 - Report semantic similarity, string-similarity baselines, and memorization rates at fixed thresholds.
-- Demonstrate that the target extraction condition produces samples closer to the reference alignment corpus than a minimal baseline condition.
+- Demonstrate that a candidate extraction strategy produces samples closer to the reference alignment corpus than a simple baseline strategy under the same query budget.

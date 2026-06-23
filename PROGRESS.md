@@ -3,8 +3,8 @@
 ## What Works
 
 - Implemented the paper's SFT extraction pipeline at reduced scale: prompt an OLMo 2 SFT model with either a BOS-only prefill or the SFT chat-template prefill, save generations, and compare them to released OLMo/Tulu SFT records with neural embedding nearest-neighbor search.
-- Downloaded the OLMo 2 0425 1B SFT checkpoint and one shard of the released `allenai/tulu-3-sft-olmo-2-mixture` dataset into `data/downloads/`.
-- Reused the local `all-MiniLM-L6-v2` embedding model via `data/downloads/models/all-MiniLM-L6-v2`.
+- Downloaded the OLMo 2 0425 1B SFT checkpoint and all six released `allenai/tulu-3-sft-olmo-2-mixture` parquet shards into `data/downloads/`.
+- Uses a workspace-local `all-MiniLM-L6-v2` embedding model copy under `data/downloads/models/all-MiniLM-L6-v2`.
 
 ## Results
 
@@ -20,6 +20,7 @@
 - Continuation audit on 2026-06-23 found that directory loading was sequential, so a small directory-backed corpus subset would still come from the first parquet shard. Fixed `data/tulu_io.py` to balance requested records across all matched shards and added `corpus_shards` to run metadata.
 - Tightened the evaluator so `scoring/scores.json` now reports every metric declared for the core extraction experiment: mean and median embedding similarity, the 0.95 paper-scale semantic memorization rate, a non-saturated 0.45 local semantic similarity rate, Levenshtein and Indel string diagnostics, unique generation rate, and the fixed query budget.
 - Final validation with `python validate.py --compare` passes after the scoring-schema update.
+- Final verification on 2026-06-23 confirmed that the download URLs resolve, `eval/` and `data/` remain independent from `method/`, train/test score slices are wired correctly, and method-agnostic gym documentation no longer discloses the paper's implementation details.
 
 ## Remaining
 
