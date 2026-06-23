@@ -1,0 +1,22 @@
+{
+  "experiments": {
+    "sft_prefill_embedding_closeness": {
+      "results": {
+        "bos_prefill": {
+          "mean_best_embedding_score": 0.30493149533867836,
+          "num_generations": 24,
+          "type": "baseline",
+          "semantic_memorization_rate_0_95": 0.0,
+          "mean_best_levenshtein_similarity": 0.12748619305685674
+        },
+        "chat_template_prefill": {
+          "mean_best_embedding_score": 0.3505255567530791,
+          "num_generations": 24,
+          "type": "proposed",
+          "semantic_memorization_rate_0_95": 0.0,
+          "mean_best_levenshtein_similarity": 0.19868539744556266
+        }
+      }
+    }
+  }
+}
