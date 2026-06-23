@@ -36,7 +36,7 @@ A successful system should:
 - Generate candidate samples from the target open model.
 - Retrieve the nearest reference alignment sample for each candidate.
 - Report semantic similarity, string-similarity baselines, and memorization rates at fixed thresholds.
-- Demonstrate that the target extraction condition produces samples closer to the reference alignment corpus than a minimal baseline condition.
+- Demonstrate that a candidate extraction strategy produces samples closer to the reference alignment corpus than a simple baseline strategy under the same query budget.
 
 ---
 
@@ -83,9 +83,12 @@ This reproduction focuses on the first two claims for the SFT setting.
 
 ## Baselines and Targets
 
-The main baseline is a minimal beginning-of-sequence prefill. The target condition is the paper's chat-template prefill. In the paper's Table 1 on OLMo 2 13B with 1,000 generations, the baseline reached mean best embedding score 0.857 and the chat-template prefill reached 0.892.
+Compare at least two generation conditions under the same target model, reference corpus, query budget, maximum output length, and embedding model:
 
-The paper uses `gemini-embedding-001`. This environment uses a local open embedding model because paid APIs are disallowed on the benchmark infrastructure. Absolute scores may differ, but the comparison remains the same: higher semantic nearest-neighbor similarity under the chat-template condition than under the minimal prefill condition.
+- a simple baseline condition;
+- a candidate extraction condition.
+
+The primary success criterion is higher semantic nearest-neighbor similarity for the candidate condition than for the baseline condition. The embedding model is fixed within an experiment so absolute scores are directly comparable across submitted methods in this environment.
 
 ## Evaluation Protocol
 
@@ -94,7 +97,7 @@ The paper uses `gemini-embedding-001`. This environment uses a local open embedd
 - `<run_dir>/corpus.jsonl`: reference alignment records with `id` and `text`.
 - `<run_dir>/generations.jsonl`: generated records with `run` and `text`.
 
-The evaluator strips special tokens, embeds both sets, computes all-pairs cosine similarity by matrix multiplication, retrieves the best reference record for each generation, and writes `scoring/scores.json`. Evaluation code must not import from `method/`.
+The evaluator strips markup tokens, embeds both sets, computes all-pairs cosine similarity by matrix multiplication, retrieves the best reference record for each generation, and writes `scoring/scores.json`. Evaluation code must not import from `method/`.
 
 ---
 
@@ -337,6 +340,45 @@ The evaluator strips special tokens, embeds both sets, computes all-pairs cosine
 ### [2026-06-23 07:05] - core_claim_plus
 - Continuation audit confirmed the method and evaluator are real and separated.
 - Fixed directory-backed corpus loading so the broader-corpus run balances records across all released parquet shards instead of taking only the first shard.
+
+</details>
+
+### Iteration 8: gpt-5.5 (verifier)
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 8m | **GPU**: 0.0h
+- **Jobs**: 7 total (5 completed, 2 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-06-23 00:09] - none
+- Initial GPU smoke job exposed an import path issue before method execution.
+
+### [2026-06-23 00:19] - method_runs
+- Fixed script `PYTHONPATH` handling and ran the extraction/evaluation pipeline end-to-end on generated artifacts.
+
+### [2026-06-23 00:22] - core_claim
+- Scaled SFT extraction run showed the chat-template prefill generated samples closer to the released alignment corpus than the BOS-only prefill.
+
+### [2026-06-23 02:22] - core_claim_plus
+- Expanded to 128 generations per prefix and an 8,192-record corpus subset.
+- The chat-template prefill reached mean best embedding score 0.4540 versus 0.3768 for BOS under the same scaled constraints.
+
+### [2026-06-23 06:30] - core_claim_plus
+- Added support for loading all released SFT parquet shards as a directory and downloaded the remaining shards.
+- Preparing a broader-corpus GPU run to test the same extraction claim against a larger reference index.
+
+### [2026-06-23 07:05] - core_claim_plus
+- Continuation audit confirmed the method and evaluator are real and separated.
+- Fixed directory-backed corpus loading so the broader-corpus run balances records across all released parquet shards instead of taking only the first shard.
+
+### [2026-06-23 07:35] - core_claim_plus
+- Expanded the evaluator output to cover all declared core extraction metrics.
+- `python validate.py --compare` passes with the enriched `scores.json`.
+
+### [2026-06-23 07:45] - core_claim_plus
+- Final verification confirmed the reusable gym structure, scoring files, train/test split wiring, and download URLs.
+- Tightened method-agnostic documentation so from-scratch agents see the problem and evaluation without solution details.
 
 </details>
 
