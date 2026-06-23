@@ -8,7 +8,8 @@
 
 ## Results
 
-- No compute job has completed yet. The next submitted job will write `scoring/scores.json` and compare against Table 1.
+- Job `e2256fee-101` built the container and installed dependencies successfully, but failed before method execution with `ModuleNotFoundError: No module named 'data'`.
+- No extraction scores have been produced yet. The next submitted job will write `scoring/scores.json` and compare against Table 1.
 
 ## Remaining
 
@@ -19,6 +20,7 @@
 ## Issues
 
 - The original paper used `gemini-embedding-001`, which is a paid/external API. This environment uses a local embedding model to satisfy the no-paid-API and no-internet-on-compute constraints.
+- Fixed the import-path failure from job `e2256fee-101` by exporting `/home/user` on `PYTHONPATH` in the reusable scripts before invoking Python entry points.
 
 ## Deviations from Paper
 

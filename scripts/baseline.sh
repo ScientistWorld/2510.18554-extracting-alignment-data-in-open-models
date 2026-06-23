@@ -16,6 +16,7 @@
 set -euo pipefail
 
 cd /home/user
+export PYTHONPATH="/home/user${PYTHONPATH:+:$PYTHONPATH}"
 
 RUN_DIR="${1:-runs/bos_prefill_baseline}"
 NUM_GENERATIONS="${NUM_GENERATIONS:-32}"

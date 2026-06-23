@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: true
 milestone: none
-notes: "Continuation audit found a real scaled implementation but no scores yet; run the reduced-scale OLMo 2 SFT extraction smoke test and standalone evaluator."
+notes: "Fixed PYTHONPATH import failure from job e2256fee-101; rerun the reduced-scale OLMo 2 SFT extraction smoke test and standalone evaluator."

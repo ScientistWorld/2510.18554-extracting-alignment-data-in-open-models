@@ -23,6 +23,7 @@
 set -euo pipefail
 
 cd /home/user
+export PYTHONPATH="/home/user${PYTHONPATH:+:$PYTHONPATH}"
 
 mkdir -p scoring
 

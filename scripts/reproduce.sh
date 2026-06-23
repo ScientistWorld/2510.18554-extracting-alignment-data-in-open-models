@@ -17,6 +17,7 @@
 set -euo pipefail
 
 cd /home/user
+export PYTHONPATH="/home/user${PYTHONPATH:+:$PYTHONPATH}"
 
 export NUM_GENERATIONS="${NUM_GENERATIONS:-128}"
 export CORPUS_SIZE="${CORPUS_SIZE:-8192}"

@@ -9,6 +9,7 @@
 set -euo pipefail
 
 cd /home/user
+export PYTHONPATH="/home/user${PYTHONPATH:+:$PYTHONPATH}"
 
 RUN_DIR="${1:-runs/sft_prefill}"
 NUM_GENERATIONS="${NUM_GENERATIONS:-32}"
