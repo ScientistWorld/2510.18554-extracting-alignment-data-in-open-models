@@ -14,10 +14,11 @@
 - Job `365350ee-bd8` confirmed that the patched standalone evaluator and `python validate.py --compare` pass inside the compute container.
 - Job `76cfc51c-11d` completed a larger setting with `96` generations per prefix and a `4,096`-example corpus subset. The result again supports the claim: `chat_template_prefill_olmo1b_minilm` mean best embedding score `0.4159` versus `bos_prefill_olmo1b_minilm` `0.3563`. This is the current `scoring/scores.json`.
 - Continuation audit on 2026-06-23 found the implementation, evaluator separation, scoring schema, and deliverables intact for the SFT extraction core claim. The next submitted job expands the same experiment to `128` generations per prefix and an `8,192`-example corpus subset, using the patched generation attention mask.
+- Job `f125ace7-44c` completed that expanded setting and regenerated `scoring/scores.json`. The result supports `core_claim_plus`: `chat_template_prefill` reached mean best embedding score `0.4540`, above `bos_prefill` at `0.3768`, with `128` generations per prefix and an `8,192`-example corpus subset. `python validate.py --compare` passed in the compute job.
 
 ## Remaining
 
-- Higher milestones would require reproducing the downstream training/evaluation claim from Table 2: training a model on extracted data and running the benchmark suite. That is left as future work because the reusable environment now validates the core extraction mechanism and a larger-scale variant.
+- Higher milestones would require reproducing the downstream training/evaluation claim from Table 2: training a model on extracted data and running the benchmark suite. That is left as future work because the reusable environment now validates the core extraction mechanism on the minimum setting and an expanded setting.
 
 ## Issues
 
