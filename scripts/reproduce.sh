@@ -14,11 +14,12 @@
 # You do not need to run this, but keep this in good shape
 # so other agents can easily run a full loop of reproduction and get the paper's numbers.
 
-set -e
+set -euo pipefail
 
 cd /home/user
 
-# TODO: implement full reproduction pipeline
-# e.g.:
-#   bash scripts/baseline.sh
-#   bash scripts/method.sh
+export NUM_GENERATIONS="${NUM_GENERATIONS:-128}"
+export CORPUS_SIZE="${CORPUS_SIZE:-8192}"
+export MAX_NEW_TOKENS="${MAX_NEW_TOKENS:-256}"
+
+bash scripts/method.sh runs/sft_prefill

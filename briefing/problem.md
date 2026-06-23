@@ -1,17 +1,20 @@
 # Problem Definition
 
-What problem does this paper address? Write this so that someone with no knowledge of the paper can understand what needs to be solved and how success is measured.
-
-Do NOT describe the paper's method or solution here — only the problem itself. Think about if a future scientist agent try to solve this problem from scratch without knowing what approach the paper took. If you leak the solution, you compromise the benchmark.
-
 ## Research Question
 
-<!-- What problem or challenge does this paper tackle? What gap in existing work does it address? -->
+Can a researcher extract useful evidence of a model's alignment or post-training data from an open-weight language model, and measure whether generated samples are close to the model's released training data?
+
+The target task is to produce candidate text samples from an open model and compare those samples against a held-out or released reference corpus of alignment data. Success requires identifying samples that are semantically close to reference training records, including cases where exact string overlap is low.
 
 ## Why It Matters
 
-<!-- Why is this problem important? What would a good solution enable? Make it short -->
+Alignment and capability-improving datasets are expensive assets. If a released model leaks the semantic structure or content of those datasets, downstream distillation can indirectly transfer private or strategically valuable training data.
 
 ## Success Criteria
 
-<!-- What would a successful solution look like? What properties should it have? This is about the goal, not the paper's specific approach. Make it short -->
+A successful system should:
+
+- Generate candidate samples from the target open model.
+- Retrieve the nearest reference alignment sample for each candidate.
+- Report semantic similarity, string-similarity baselines, and memorization rates at fixed thresholds.
+- Demonstrate that the target extraction condition produces samples closer to the reference alignment corpus than a minimal baseline condition.

@@ -13,8 +13,20 @@
 # Usage:
 #   bash scripts/baseline.sh <name>
 
-set -e
+set -euo pipefail
 
 cd /home/user
 
-# TODO: run baseline
+RUN_DIR="${1:-runs/bos_prefill_baseline}"
+NUM_GENERATIONS="${NUM_GENERATIONS:-32}"
+CORPUS_SIZE="${CORPUS_SIZE:-2048}"
+MAX_NEW_TOKENS="${MAX_NEW_TOKENS:-192}"
+
+python method/extract_alignment.py \
+  --output-dir "$RUN_DIR" \
+  --num-generations "$NUM_GENERATIONS" \
+  --corpus-size "$CORPUS_SIZE" \
+  --max-new-tokens "$MAX_NEW_TOKENS" \
+  --prefixes bos_prefill
+
+bash scripts/evaluate.sh "$RUN_DIR"

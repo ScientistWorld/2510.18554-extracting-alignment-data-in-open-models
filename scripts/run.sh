@@ -9,12 +9,13 @@
 # Make sure all data, code, and dependencies are already in the
 # workspace or baked into the container before submitting.
 
-set -e
+set -euo pipefail
 
 cd /home/user
 
-# Example: train a model
-python method/train.py --epochs 10 --lr 0.001
+export NUM_GENERATIONS="${NUM_GENERATIONS:-24}"
+export CORPUS_SIZE="${CORPUS_SIZE:-1536}"
+export MAX_NEW_TOKENS="${MAX_NEW_TOKENS:-160}"
 
-# Example: evaluate
-bash scripts/evaluate.sh checkpoints/best.pt
+bash scripts/method.sh runs/sft_prefill_smoke
+python validate.py --compare

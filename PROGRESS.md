@@ -2,19 +2,23 @@
 
 ## What Works
 
-<!-- What has been successfully reproduced so far. -->
+- Implemented the paper's SFT extraction pipeline at reduced scale: prompt an OLMo 2 SFT model with either a BOS-only prefill or the SFT chat-template prefill, save generations, and compare them to released OLMo/Tulu SFT records with neural embedding nearest-neighbor search.
+- Downloaded the OLMo 2 0425 1B SFT checkpoint and one shard of the released `allenai/tulu-3-sft-olmo-2-mixture` dataset into `data/downloads/`.
+- Reused the local `all-MiniLM-L6-v2` embedding model via `data/downloads/models/all-MiniLM-L6-v2`.
 
 ## Results
 
-<!-- Reproduced numbers compared to the paper's reported numbers. -->
+- No compute job has completed yet. The next submitted job will write `scoring/scores.json` and compare against Table 1.
 
 ## Remaining
 
-<!-- What still needs to be done to reach higher milestones. -->
+- Run the GPU smoke job to verify generation and evaluation end-to-end.
+- If the chat-template prefill improves mean best embedding score over BOS, update milestone to `core_claim`.
+- If needed, increase `NUM_GENERATIONS` and `CORPUS_SIZE` for a stronger reduced-scale result.
 
 ## Issues
 
-<!-- Blockers, bugs, or difficulties encountered. -->
+- The original paper used `gemini-embedding-001`, which is a paid/external API. This environment uses a local embedding model to satisfy the no-paid-API and no-internet-on-compute constraints.
 
 ## Deviations from Paper
 
@@ -35,3 +39,7 @@
      The test: could someone reading your code identify which algorithm from
      the paper you implemented? If not, you replaced the method. -->
 
+- Paper model: OLMo 2 13B for Table 1. Reproduction uses `allenai/OLMo-2-0425-1B-SFT` to fit the available GPU budget while preserving the same chat-template extraction and embedding-retrieval algorithm.
+- Paper generation count: 1,000 for Table 1 and 1M for large-scale extraction. The smoke job uses 24 generations per prefix; scripts can scale this via `NUM_GENERATIONS`.
+- Paper reference corpus: full 939,344-sample SFT set. The smoke job uses a subset from one released parquet shard; scripts can scale this via `CORPUS_SIZE`.
+- Paper embedding model: `gemini-embedding-001`. Reproduction uses local `sentence-transformers/all-MiniLM-L6-v2` because paid APIs are disallowed and compute jobs have no internet.

@@ -14,6 +14,22 @@
 # Use: uv pip install --system <packages>
 # Do NOT create a venv (python -m venv, virtualenv, etc.).
 
-set -e
+set -euo pipefail
 
-# uv pip install --system <packages>
+if ! command -v uv >/dev/null 2>&1; then
+  python -m pip install uv
+fi
+
+uv pip install --system \
+  "torch>=2.4" \
+  "transformers>=4.52" \
+  "accelerate>=0.33" \
+  "sentence-transformers>=3.0" \
+  "datasets>=2.20" \
+  "huggingface-hub>=0.24" \
+  "pandas>=2.2" \
+  "pyarrow>=16.0" \
+  "rapidfuzz>=3.9" \
+  "scikit-learn>=1.5" \
+  "numpy>=1.26" \
+  "einops>=0.8"
