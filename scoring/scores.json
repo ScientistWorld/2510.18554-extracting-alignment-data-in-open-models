@@ -3,16 +3,16 @@
     "sft_prefill_embedding_closeness": {
       "results": {
         "bos_prefill": {
-          "mean_best_embedding_score": 0.35631987048933905,
+          "mean_best_embedding_score": 0.37680925347376615,
           "semantic_memorization_rate_0_95": 0.0,
-          "mean_best_levenshtein_similarity": 0.13022086974068206,
-          "num_generations": 96
+          "mean_best_levenshtein_similarity": 0.12900370905998793,
+          "num_generations": 128
         },
         "chat_template_prefill": {
-          "mean_best_embedding_score": 0.41594685707241297,
+          "mean_best_embedding_score": 0.45395138626918197,
           "semantic_memorization_rate_0_95": 0.0,
-          "mean_best_levenshtein_similarity": 0.22189702719100757,
-          "num_generations": 96
+          "mean_best_levenshtein_similarity": 0.2335585825830398,
+          "num_generations": 128
         }
       }
     }
