@@ -16,6 +16,10 @@ from data.tulu_io import read_jsonl
 
 
 SPECIAL_TOKEN_RE = re.compile(r"<\|[^>]+?\|>|<think>|</think>|<answer>|</answer>")
+SCALED_METHOD_NAMES = {
+    "bos_prefill": "bos_prefill_olmo1b_minilm",
+    "chat_template_prefill": "chat_template_prefill_olmo1b_minilm",
+}
 
 
 def clean_text(text: str) -> str:
@@ -84,15 +88,17 @@ def main() -> None:
     results = {}
     diagnostics = {}
     for run, rows in by_run.items():
+        result_name = SCALED_METHOD_NAMES.get(run, run)
         emb = np.array([r["embedding_score"] for r in rows], dtype=float)
         lev = np.array([r["levenshtein_similarity"] for r in rows], dtype=float)
-        results[run] = {
+        results[result_name] = {
             "mean_best_embedding_score": float(emb.mean()),
             "num_generations": int(len(rows)),
         }
-        diagnostics[run] = {
+        diagnostics[result_name] = {
             "semantic_memorization_rate_0_95": float((emb >= args.threshold).mean()),
             "mean_best_levenshtein_similarity": float(lev.mean()),
+            "source_run": run,
         }
 
     scores = {"experiments": {"sft_prefill_embedding_closeness": {"results": results}}}

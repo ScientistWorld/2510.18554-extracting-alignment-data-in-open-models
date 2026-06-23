@@ -25,7 +25,7 @@
 
 ### [2026-06-23 04:34] - core_claim_plus
 - Job `76cfc51c-11d` completed the larger extraction run and passed `python validate.py --compare` in the compute container.
-- The effect persisted at larger scale: chat-template prefill mean best embedding score `0.4159` versus BOS-only `0.3563`, with `96` generations per prefix and a `4,096`-example nearest-neighbor corpus subset.
+- The effect persisted at larger scale: `chat_template_prefill_olmo1b_minilm` mean best embedding score `0.4159` versus `bos_prefill_olmo1b_minilm` `0.3563`, with `96` generations per prefix and a `4,096`-example nearest-neighbor corpus subset.
 - This reproduces the paper's core extraction claim beyond the initial smoke setting while preserving the same algorithm and evaluation contract.
 
 ## Stop Justification
