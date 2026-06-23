@@ -15,4 +15,4 @@
 - The reusable evaluator regenerated `scoring/scores.json` from run artifacts and `python validate.py --compare` passed, including eval/method separation checks.
 
 ## Stop Justification
-- Completed at milestone `core_claim_plus`. Higher milestones would require reproducing the paper's downstream SFT-utility experiments, which involve training on extracted data and running the paper's external benchmark suite; this reusable environment focuses on the central extraction mechanism and verifies it on two scaled settings.
+- Completed at milestone `core_claim_plus`.
