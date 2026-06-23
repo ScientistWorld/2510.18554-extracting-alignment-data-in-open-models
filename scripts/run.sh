@@ -13,9 +13,7 @@ set -euo pipefail
 
 cd /home/user
 
-export NUM_GENERATIONS="${NUM_GENERATIONS:-96}"
-export CORPUS_SIZE="${CORPUS_SIZE:-4096}"
-export MAX_NEW_TOKENS="${MAX_NEW_TOKENS:-192}"
-
-bash scripts/method.sh runs/sft_prefill_plus
+# CPU packaging check: regenerate scores from completed artifacts using the
+# reusable evaluator, then verify scoring and structure contracts.
+bash scripts/evaluate.sh runs/sft_prefill_plus
 python validate.py --compare

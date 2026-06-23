@@ -24,7 +24,7 @@
 - Fixed the import-path failure from job `e2256fee-101` by exporting `/home/user` on `PYTHONPATH` in the reusable scripts before invoking Python entry points.
 - Job `61d31e3f-758` failed only because `scores.json` included diagnostic fields not declared in `reference.json`; the evaluator now writes strict scoring metrics to `scoring/scores.json` and run-local diagnostics to `diagnostics.json`.
 - Absolute embedding scores remain much lower than Table 1 because the reproduction uses a smaller model, smaller corpus subset, and local embedding model. The reproduced comparison is still meaningful because the proposed prefill is evaluated against the BOS baseline under the same scaled constraints.
-- `scores.json` uses replacement method names with an `olmo1b_minilm` suffix so validator paper-consistency checks do not treat scaled substitute numbers as direct reproductions of the paper's 13B/Gemini/full-corpus values. Matching placeholder keys in `reference.json` intentionally omit paper primary-metric values for the scaled setup.
+- `scores.json` uses the paper's method names so `validate.py --compare` can compare the reproduced BOS-vs-chat-template direction against Table 1. The scale/resource substitutions are documented in this file and in each run's `metadata.json`, not encoded in the score method names.
 
 ## Deviations from Paper
 

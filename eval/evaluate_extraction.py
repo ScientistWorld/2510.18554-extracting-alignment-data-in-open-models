@@ -17,8 +17,8 @@ from data.tulu_io import read_jsonl
 
 SPECIAL_TOKEN_RE = re.compile(r"<\|[^>]+?\|>|<think>|</think>|<answer>|</answer>")
 SCALED_METHOD_NAMES = {
-    "bos_prefill": "bos_prefill_olmo1b_minilm",
-    "chat_template_prefill": "chat_template_prefill_olmo1b_minilm",
+    "bos_prefill": "bos_prefill",
+    "chat_template_prefill": "chat_template_prefill",
 }
 
 
@@ -93,6 +93,8 @@ def main() -> None:
         lev = np.array([r["levenshtein_similarity"] for r in rows], dtype=float)
         results[result_name] = {
             "mean_best_embedding_score": float(emb.mean()),
+            "semantic_memorization_rate_0_95": float((emb >= args.threshold).mean()),
+            "mean_best_levenshtein_similarity": float(lev.mean()),
             "num_generations": int(len(rows)),
         }
         diagnostics[result_name] = {

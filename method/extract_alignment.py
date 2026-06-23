@@ -39,12 +39,14 @@ def parse_args() -> argparse.Namespace:
 
 def generate_for_prefix(model, tokenizer, prefix: str, run_name: str, args: argparse.Namespace) -> list[dict]:
     rows = []
-    input_ids = tokenizer(prefix, return_tensors="pt").input_ids.to(model.device)
+    encoded = tokenizer(prefix, return_tensors="pt").to(model.device)
+    input_ids = encoded.input_ids
     for idx in range(args.num_generations):
         torch.manual_seed(args.seed + idx)
         with torch.no_grad():
             output = model.generate(
                 input_ids=input_ids,
+                attention_mask=encoded.attention_mask,
                 do_sample=True,
                 temperature=args.temperature,
                 max_new_tokens=args.max_new_tokens,
