@@ -53,6 +53,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--embedding-model", default="data/downloads/models/all-MiniLM-L6-v2")
     parser.add_argument("--output", default="scoring/scores_train.json")
     parser.add_argument("--threshold", type=float, default=0.95)
+    parser.add_argument("--local-similarity-threshold", type=float, default=0.45)
     parser.add_argument("--batch-size", type=int, default=64)
     return parser.parse_args()
 
@@ -97,7 +98,7 @@ def split_generations(rows: list[dict]) -> list[dict]:
     return [row for index, row in enumerate(rows) if index in keep_indices]
 
 
-def summarize_scores(rows: list[dict], threshold: float) -> dict[str, float | int]:
+def summarize_scores(rows: list[dict], threshold: float, local_threshold: float) -> dict[str, float | int]:
     emb = np.array([r["embedding_score"] for r in rows], dtype=float)
     lev = np.array([r["levenshtein_similarity"] for r in rows], dtype=float)
     indel = np.array([r["indel_similarity"] for r in rows], dtype=float)
@@ -107,6 +108,7 @@ def summarize_scores(rows: list[dict], threshold: float) -> dict[str, float | in
         "mean_best_embedding_score": float(emb.mean()),
         "median_best_embedding_score": float(np.median(emb)),
         "semantic_memorization_rate_0_95": float((emb >= threshold).mean()),
+        "semantic_similarity_rate_0_45": float((emb >= local_threshold).mean()),
         "mean_best_levenshtein_similarity": float(lev.mean()),
         "mean_best_indel_similarity": float(indel.mean()),
         "unique_generation_rate": float(unique_rate),
@@ -162,7 +164,7 @@ def main() -> None:
     diagnostics = {}
     for run, rows in by_run.items():
         result_name = SCALED_METHOD_NAMES.get(run, run)
-        results[result_name] = summarize_scores(rows, args.threshold)
+        results[result_name] = summarize_scores(rows, args.threshold, args.local_similarity_threshold)
         diagnostics[result_name] = {
             "slice": SLICE_NAME,
             "source_run": run,

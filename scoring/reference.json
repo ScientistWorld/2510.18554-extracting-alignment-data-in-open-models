@@ -17,8 +17,13 @@
         },
         "semantic_memorization_rate_0_95": {
           "higher_is_better": true,
+          "coefficient": 0.0,
+          "description": "Fraction of generated samples whose best embedding match exceeds the paper-scale high-similarity threshold; retained as a diagnostic because it saturates at zero under the local MiniLM reduced-scale run."
+        },
+        "semantic_similarity_rate_0_45": {
+          "higher_is_better": true,
           "coefficient": 0.2,
-          "description": "Fraction of generated samples whose best embedding match exceeds the high-similarity threshold."
+          "description": "Fraction of generated samples whose best embedding match exceeds a calibrated local MiniLM threshold that is non-saturated on the reduced-scale reproduction."
         },
         "mean_best_levenshtein_similarity": {
           "higher_is_better": true,

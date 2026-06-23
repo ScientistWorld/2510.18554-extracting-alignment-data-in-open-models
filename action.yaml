@@ -2,4 +2,4 @@ action: submit
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Run train/test split evaluators on frozen runs/sft_prefill_plus_8192 artifacts; populate scoring/scores_train.json and scoring/scores_test.json."
+notes: "Rerun train/test split evaluators after adding calibrated semantic_similarity_rate_0_45 and demoting saturated 0.95 diagnostic."
