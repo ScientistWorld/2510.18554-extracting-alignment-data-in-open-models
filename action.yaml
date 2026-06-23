@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: true
 milestone: none
-notes: "Run a reduced-scale OLMo 2 SFT chat-template extraction smoke test (24 generations per prefix) and evaluate embedding nearest-neighbor scores against the released SFT corpus subset."
+notes: "Continuation audit found a real scaled implementation but no scores yet; run the reduced-scale OLMo 2 SFT extraction smoke test and standalone evaluator."
