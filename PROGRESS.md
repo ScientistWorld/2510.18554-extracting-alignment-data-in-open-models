@@ -11,12 +11,12 @@
 - Job `e2256fee-101` built the container and installed dependencies successfully, but failed before method execution with `ModuleNotFoundError: No module named 'data'`.
 - Job `61d31e3f-758` ran the reduced-scale extraction pipeline and produced artifacts under `runs/sft_prefill_smoke/`.
 - Reproduced core claim on the scaled setting: `chat_template_prefill` reached mean best embedding score `0.3505`, above `bos_prefill` at `0.3049`, both with `24` generations. The absolute scores are below the paper's Table 1 values because this run uses a 1B model, local MiniLM embeddings, and a 1,536-example corpus subset rather than OLMo 2 13B, Gemini embeddings, and the full SFT corpus.
-- `python validate.py --compare` passes locally after removing non-reference diagnostic fields from `scoring/scores.json`.
+- Job `365350ee-bd8` confirmed that the patched standalone evaluator and `python validate.py --compare` pass inside the compute container.
 
 ## Remaining
 
-- Submit a CPU-only validation job to rerun the patched standalone evaluator against the saved artifacts.
-- If needed, increase `NUM_GENERATIONS` and `CORPUS_SIZE` for a stronger reduced-scale result.
+- Run a larger `96` generation-per-prefix, `4,096` corpus-size experiment to test persistence of the effect beyond the smoke setting.
+- If the larger run preserves the direction of effect, update milestone to `core_claim_plus`.
 
 ## Issues
 

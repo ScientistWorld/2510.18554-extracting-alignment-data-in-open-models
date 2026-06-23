@@ -19,5 +19,9 @@
 - The chat-template prefill reproduced the claimed direction of effect: mean best embedding score `0.3505` versus `0.3049` for BOS-only, with the same `24` generations per prefix constraint.
 - Fixed `scores.json` schema so it contains only metrics declared in `reference.json`; extra semantic-threshold and string-similarity diagnostics are stored in the run directory instead.
 
+### [2026-06-23 04:28] - core_claim
+- Job `365350ee-bd8` reran the patched standalone evaluator on CPU against the saved smoke artifacts and `python validate.py --compare` passed inside the container.
+- Submitting a larger one-GPU run with `96` generations per prefix and a `4,096`-example corpus subset to test whether the core effect persists at a less minimal scale.
+
 ## Stop Justification
-- Not stopped. A CPU-only validation job is being submitted to rerun the patched standalone evaluator against the completed artifacts.
+- Not stopped. A larger GPU run is being submitted to push beyond the minimum reproduction.

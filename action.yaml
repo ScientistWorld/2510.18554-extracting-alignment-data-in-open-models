@@ -1,5 +1,5 @@
 action: submit
-gpus: 0
+gpus: 1
 test: true
 milestone: core_claim
-notes: "Core extraction artifacts exist and validate locally; run patched standalone evaluator on CPU against runs/sft_prefill_smoke and validate the corrected scoring schema."
+notes: "Standalone evaluator passed in-container; run a larger OLMo 2 SFT extraction with 96 generations per prefix and 4096 corpus rows to test core_claim_plus."
