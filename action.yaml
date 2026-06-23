@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: pending
-gpus: 1
+action: done
+gpus: 0
 test: false
-milestone: core_claim
-notes: ""
+milestone: core_claim_plus
+notes: "Core claim reproduced and packaged. The implemented SFT prefill extraction method shows chat-template prefill outperforming BOS prefill on the scaled OLMo 2 1B/MiniLM/Tulu setting; validation passes."
