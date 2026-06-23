@@ -13,13 +13,7 @@ set -euo pipefail
 
 cd /home/user
 
-# Broader SFT extraction setting: same paper algorithm as the core-claim-plus
-# run, but the reference index is balanced across the released shard directory
-# instead of being limited to a single parquet shard.
-export NUM_GENERATIONS="${NUM_GENERATIONS:-128}"
-export CORPUS_SIZE="${CORPUS_SIZE:-32768}"
-export MAX_NEW_TOKENS="${MAX_NEW_TOKENS:-256}"
-export DATA_PATH="${DATA_PATH:-data/downloads/tulu-3-sft-olmo-2-mixture}"
-
-bash scripts/method.sh runs/sft_prefill_plus_fullshards_32768
-python validate.py --compare
+# Score the frozen final reproduction artifact on the visible train split and
+# held-out test split. This does not rerun generation or change method outputs.
+bash scripts/evaluate_train.sh /home/user/runs/sft_prefill_plus_8192
+bash scripts/evaluate_test.sh /home/user/runs/sft_prefill_plus_8192

@@ -1,9 +1,5 @@
-# This iteration writes files only — do NOT submit compute jobs.
-# Once you set action to 'done', STOP immediately.
-# Do NOT sleep, poll, or wait. The system reads this file
-# only after your turn ends.
-action: done
+action: submit
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Improvements: generation-only split over a shared full corpus; test no longer depends on train scores; added unique_generation_rate diversity constraint; completed metric descriptions. Notes: downstream utility remains reference context only."
+notes: "Run train/test split evaluators on frozen runs/sft_prefill_plus_8192 artifacts; populate scoring/scores_train.json and scoring/scores_test.json."
