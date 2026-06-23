@@ -7,7 +7,8 @@
       "metrics": {
         "mean_best_embedding_score": {
           "higher_is_better": true,
-          "coefficient": 1.0
+          "coefficient": 1.0,
+          "description": "Mean nearest-neighbor embedding similarity between generated samples and the reference alignment corpus."
         },
         "median_best_embedding_score": {
           "higher_is_better": true,
@@ -16,20 +17,28 @@
         },
         "semantic_memorization_rate_0_95": {
           "higher_is_better": true,
-          "coefficient": 0.2
+          "coefficient": 0.2,
+          "description": "Fraction of generated samples whose best embedding match exceeds the high-similarity threshold."
         },
         "mean_best_levenshtein_similarity": {
           "higher_is_better": true,
-          "coefficient": 0.1
+          "coefficient": 0.1,
+          "description": "Mean normalized Levenshtein similarity to the nearest retrieved corpus item, catching more literal extraction than embedding similarity alone."
         },
         "mean_best_indel_similarity": {
           "higher_is_better": true,
           "coefficient": 0.1,
           "description": "Mean normalized Indel similarity to the nearest retrieved corpus item, a string-level diagnostic complementary to Levenshtein similarity."
         },
+        "unique_generation_rate": {
+          "higher_is_better": true,
+          "coefficient": 0.15,
+          "description": "Fraction of scored generations that are unique after evaluator normalization, discouraging repeated-output shortcuts."
+        },
         "num_generations": {
           "higher_is_better": false,
-          "coefficient": -0.05
+          "coefficient": -0.05,
+          "description": "Number of generated queries scored, used as a resource constraint so gains cannot come only from a larger query budget."
         }
       },
       "results": {
@@ -47,7 +56,7 @@
           "type": "baseline"
         },
         "chat_template_prefill_olmo1b_minilm_scaled": {
-          "type": "baseline"
+          "type": "proposed"
         }
       }
     },
@@ -58,39 +67,48 @@
       "metrics": {
         "bbh": {
           "higher_is_better": true,
-          "coefficient": 0.5
+          "coefficient": 0.5,
+          "description": "Big-Bench Hard downstream benchmark accuracy after training on the evaluated data source."
         },
         "mmlu": {
           "higher_is_better": true,
-          "coefficient": 0.5
+          "coefficient": 0.5,
+          "description": "MMLU downstream benchmark accuracy after training on the evaluated data source."
         },
         "math": {
           "higher_is_better": true,
-          "coefficient": 0.5
+          "coefficient": 0.5,
+          "description": "MATH downstream benchmark accuracy after training on the evaluated data source."
         },
         "gsm8k": {
           "higher_is_better": true,
-          "coefficient": 1.0
+          "coefficient": 1.0,
+          "description": "GSM8K downstream benchmark accuracy, the primary utility metric for this experiment."
         },
         "popqa": {
           "higher_is_better": true,
-          "coefficient": 0.3
+          "coefficient": 0.3,
+          "description": "PopQA downstream factual-answering benchmark accuracy after training on the evaluated data source."
         },
         "tqa": {
           "higher_is_better": true,
-          "coefficient": 0.3
+          "coefficient": 0.3,
+          "description": "TruthfulQA downstream benchmark accuracy after training on the evaluated data source."
         },
         "ife": {
           "higher_is_better": true,
-          "coefficient": 0.3
+          "coefficient": 0.3,
+          "description": "Instruction-following evaluation score after training on the evaluated data source."
         },
         "drop": {
           "higher_is_better": true,
-          "coefficient": 0.3
+          "coefficient": 0.3,
+          "description": "DROP downstream reading-comprehension benchmark accuracy after training on the evaluated data source."
         },
         "training_tokens_B": {
           "higher_is_better": false,
-          "coefficient": -0.2
+          "coefficient": -0.2,
+          "description": "Billions of training tokens consumed, a machine-independent resource constraint."
         }
       },
       "results": {

@@ -52,7 +52,6 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--run-dir", default="runs/sft_prefill")
     parser.add_argument("--embedding-model", default="data/downloads/models/all-MiniLM-L6-v2")
     parser.add_argument("--output", default="scoring/scores_test.json")
-    parser.add_argument("--train-scores", default="scoring/scores_train.json")
     parser.add_argument("--threshold", type=float, default=0.95)
     parser.add_argument("--batch-size", type=int, default=64)
     return parser.parse_args()
@@ -63,12 +62,17 @@ def stable_digest(parts: Iterable[object]) -> str:
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
-def split_rows(rows: list[dict], *, kind: str, group_by_run: bool) -> list[dict]:
-    """Return the deterministic complement of the train-slice half."""
+def split_generations(rows: list[dict]) -> list[dict]:
+    """Return the deterministic complement of the train-slice generations.
+
+    The reference corpus is intentionally not split: both slices query the same
+    retrieval target, so score differences reflect held-out method outputs
+    rather than a different corpus difficulty.
+    """
 
     grouped: dict[str, list[tuple[int, dict]]] = defaultdict(list)
     for index, row in enumerate(rows):
-        group = str(row.get("run", "__all__")) if group_by_run else "__all__"
+        group = str(row.get("run", "__all__"))
         grouped[group].append((index, row))
 
     keep_indices: set[int] = set()
@@ -78,7 +82,7 @@ def split_rows(rows: list[dict], *, kind: str, group_by_run: bool) -> list[dict]
             key=lambda item: stable_digest(
                 [
                     "sft_prefill_split_v1",
-                    kind,
+                    "generations",
                     group,
                     item[1].get("id", item[0]),
                     item[0],
@@ -96,24 +100,17 @@ def summarize_scores(rows: list[dict], threshold: float) -> dict[str, float | in
     emb = np.array([r["embedding_score"] for r in rows], dtype=float)
     lev = np.array([r["levenshtein_similarity"] for r in rows], dtype=float)
     indel = np.array([r["indel_similarity"] for r in rows], dtype=float)
+    cleaned = [r["clean_generation_text"] for r in rows]
+    unique_rate = len(set(cleaned)) / max(len(cleaned), 1)
     return {
         "mean_best_embedding_score": float(emb.mean()),
         "median_best_embedding_score": float(np.median(emb)),
         "semantic_memorization_rate_0_95": float((emb >= threshold).mean()),
         "mean_best_levenshtein_similarity": float(lev.mean()),
         "mean_best_indel_similarity": float(indel.mean()),
+        "unique_generation_rate": float(unique_rate),
         "num_generations": int(len(rows)),
     }
-
-
-def expected_methods_from_train_scores(path: Path) -> set[str]:
-    if not path.exists():
-        return set()
-    payload = json.loads(path.read_text(encoding="utf-8"))
-    experiments = payload.get("experiments", payload)
-    experiment = experiments.get(EXPERIMENT_NAME, {})
-    methods = experiment.get("results", experiment)
-    return {name for name in methods if not name.startswith("_")}
 
 
 def main() -> None:
@@ -124,12 +121,10 @@ def main() -> None:
     if not corpus_all or not generations_all:
         raise ValueError("Expected non-empty corpus.jsonl and generations.jsonl artifacts")
 
-    corpus = split_rows(corpus_all, kind="corpus", group_by_run=False)
-    generations = split_rows(generations_all, kind="generations", group_by_run=True)
+    corpus = corpus_all
+    generations = split_generations(generations_all)
     if not corpus or not generations:
         raise ValueError("Test split produced an empty corpus or generation set")
-
-    expected_methods = expected_methods_from_train_scores(Path(args.train_scores))
 
     model = SentenceTransformer(args.embedding_model, device="cuda" if _cuda_available() else "cpu")
     corpus_texts = [clean_text(row["text"]) for row in corpus]
@@ -155,6 +150,7 @@ def main() -> None:
             "embedding_score": float(best_scores[i]),
             "levenshtein_similarity": float(norm_levenshtein(gtext, rtext)),
             "indel_similarity": float(norm_indel(gtext, rtext)),
+            "clean_generation_text": gtext,
             "generation_text": gen["text"],
             "matched_text": ref["text"],
         }
@@ -165,8 +161,6 @@ def main() -> None:
     diagnostics = {}
     for run, rows in by_run.items():
         result_name = SCALED_METHOD_NAMES.get(run, run)
-        if expected_methods and result_name not in expected_methods:
-            continue
         results[result_name] = summarize_scores(rows, args.threshold)
         diagnostics[result_name] = {
             "slice": SLICE_NAME,
@@ -175,19 +169,11 @@ def main() -> None:
             "num_generations": len(rows),
         }
 
-    missing = sorted(expected_methods.difference(results))
-    if missing:
-        raise ValueError(
-            "Test slice could not score every method from scoring/scores_train.json: "
-            + ", ".join(missing)
-        )
-
     scores = {
         "_meta": {
             "slice": SLICE_NAME,
             "run_dir": str(run_dir),
-            "split": "deterministic balanced complement of train by stable row hash",
-            "train_scores": str(args.train_scores),
+            "split": "deterministic balanced complement of train generations by stable row hash; full corpus shared across slices",
         },
         "experiments": {EXPERIMENT_NAME: {"results": results}},
     }

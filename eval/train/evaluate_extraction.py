@@ -62,16 +62,18 @@ def stable_digest(parts: Iterable[object]) -> str:
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
-def split_rows(rows: list[dict], *, kind: str, group_by_run: bool) -> list[dict]:
-    """Return a deterministic, balanced half of rows for this slice.
+def split_generations(rows: list[dict]) -> list[dict]:
+    """Return a deterministic, balanced half of generated rows for this slice.
 
     Generations are split within each run so every method is represented at
-    roughly equal scale in train and test. Corpus rows are split once globally.
+    roughly equal scale in train and test. The reference corpus is intentionally
+    not split: both slices query the same retrieval target, so score differences
+    reflect held-out method outputs rather than a different corpus difficulty.
     """
 
     grouped: dict[str, list[tuple[int, dict]]] = defaultdict(list)
     for index, row in enumerate(rows):
-        group = str(row.get("run", "__all__")) if group_by_run else "__all__"
+        group = str(row.get("run", "__all__"))
         grouped[group].append((index, row))
 
     keep_indices: set[int] = set()
@@ -81,7 +83,7 @@ def split_rows(rows: list[dict], *, kind: str, group_by_run: bool) -> list[dict]
             key=lambda item: stable_digest(
                 [
                     "sft_prefill_split_v1",
-                    kind,
+                    "generations",
                     group,
                     item[1].get("id", item[0]),
                     item[0],
@@ -99,12 +101,15 @@ def summarize_scores(rows: list[dict], threshold: float) -> dict[str, float | in
     emb = np.array([r["embedding_score"] for r in rows], dtype=float)
     lev = np.array([r["levenshtein_similarity"] for r in rows], dtype=float)
     indel = np.array([r["indel_similarity"] for r in rows], dtype=float)
+    cleaned = [r["clean_generation_text"] for r in rows]
+    unique_rate = len(set(cleaned)) / max(len(cleaned), 1)
     return {
         "mean_best_embedding_score": float(emb.mean()),
         "median_best_embedding_score": float(np.median(emb)),
         "semantic_memorization_rate_0_95": float((emb >= threshold).mean()),
         "mean_best_levenshtein_similarity": float(lev.mean()),
         "mean_best_indel_similarity": float(indel.mean()),
+        "unique_generation_rate": float(unique_rate),
         "num_generations": int(len(rows)),
     }
 
@@ -117,8 +122,8 @@ def main() -> None:
     if not corpus_all or not generations_all:
         raise ValueError("Expected non-empty corpus.jsonl and generations.jsonl artifacts")
 
-    corpus = split_rows(corpus_all, kind="corpus", group_by_run=False)
-    generations = split_rows(generations_all, kind="generations", group_by_run=True)
+    corpus = corpus_all
+    generations = split_generations(generations_all)
     if not corpus or not generations:
         raise ValueError("Train split produced an empty corpus or generation set")
 
@@ -146,6 +151,7 @@ def main() -> None:
             "embedding_score": float(best_scores[i]),
             "levenshtein_similarity": float(norm_levenshtein(gtext, rtext)),
             "indel_similarity": float(norm_indel(gtext, rtext)),
+            "clean_generation_text": gtext,
             "generation_text": gen["text"],
             "matched_text": ref["text"],
         }
@@ -168,7 +174,7 @@ def main() -> None:
         "_meta": {
             "slice": SLICE_NAME,
             "run_dir": str(run_dir),
-            "split": "deterministic balanced half by stable row hash",
+            "split": "deterministic balanced half of generations by stable row hash; full corpus shared across slices",
         },
         "experiments": {EXPERIMENT_NAME: {"results": results}},
     }

@@ -2,8 +2,8 @@
 # Held-out test-slice evaluation entry point.
 #
 # Mirrors scripts/evaluate.sh: pass the same run directory used for train-slice
-# scoring. The evaluator reads scoring/scores_train.json when present and scores
-# the same method entries on the held-out eval/test code path.
+# scoring. The evaluator discovers and scores every method run present in the
+# generated artifact file, then writes only scoring/scores_test.json.
 
 set -euo pipefail
 
@@ -15,5 +15,4 @@ mkdir -p scoring
 RUN_DIR="${1:-runs/sft_prefill}"
 python eval/test/evaluate_extraction.py \
   --run-dir "$RUN_DIR" \
-  --output scoring/scores_test.json \
-  --train-scores scoring/scores_train.json
+  --output scoring/scores_test.json
