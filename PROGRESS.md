@@ -13,6 +13,7 @@
 - Reproduced core claim on the scaled setting: `chat_template_prefill` reached mean best embedding score `0.3505`, above `bos_prefill` at `0.3049`, both with `24` generations. The absolute scores are below the paper's Table 1 values because this run uses a 1B model, local MiniLM embeddings, and a 1,536-example corpus subset rather than OLMo 2 13B, Gemini embeddings, and the full SFT corpus.
 - Job `365350ee-bd8` confirmed that the patched standalone evaluator and `python validate.py --compare` pass inside the compute container.
 - Job `76cfc51c-11d` completed a larger setting with `96` generations per prefix and a `4,096`-example corpus subset. The result again supports the claim: `chat_template_prefill_olmo1b_minilm` mean best embedding score `0.4159` versus `bos_prefill_olmo1b_minilm` `0.3563`. This is the current `scoring/scores.json`.
+- Continuation audit on 2026-06-23 found the implementation, evaluator separation, scoring schema, and deliverables intact for the SFT extraction core claim. The next submitted job expands the same experiment to `128` generations per prefix and an `8,192`-example corpus subset, using the patched generation attention mask.
 
 ## Remaining
 

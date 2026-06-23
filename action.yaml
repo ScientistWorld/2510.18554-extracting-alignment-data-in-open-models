@@ -2,7 +2,7 @@
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
 action: submit
-gpus: 0
+gpus: 1
 test: true
 milestone: core_claim
-notes: "CPU test: regenerate scores from existing sft_prefill_plus artifacts with the patched evaluator and run validate.py --compare."
+notes: "GPU test: rerun SFT BOS-vs-chat-template extraction at 128 generations and an 8192-example corpus to verify the patched method and attempt core_claim_plus."

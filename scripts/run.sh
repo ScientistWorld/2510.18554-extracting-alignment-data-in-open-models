@@ -13,7 +13,12 @@ set -euo pipefail
 
 cd /home/user
 
-# CPU packaging check: regenerate scores from completed artifacts using the
-# reusable evaluator, then verify scoring and structure contracts.
-bash scripts/evaluate.sh runs/sft_prefill_plus
+# Expanded SFT extraction setting: same paper algorithm as the core claim run,
+# but with a larger retrieval corpus and more generations to test whether the
+# BOS-vs-chat-template effect persists beyond the minimum setting.
+export NUM_GENERATIONS="${NUM_GENERATIONS:-128}"
+export CORPUS_SIZE="${CORPUS_SIZE:-8192}"
+export MAX_NEW_TOKENS="${MAX_NEW_TOKENS:-256}"
+
+bash scripts/method.sh runs/sft_prefill_plus_8192
 python validate.py --compare
