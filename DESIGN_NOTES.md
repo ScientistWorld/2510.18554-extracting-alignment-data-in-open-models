@@ -11,7 +11,7 @@
 - Changed the split to hold out generated samples only. Both slices now score against the same full reference corpus, so a train/test gap reflects held-out method outputs instead of a different nearest-neighbor search space.
 - Removed the test evaluator's dependency on `scoring/scores_train.json`. Test now discovers every method run present in `generations.jsonl`, matching the train entrypoint and avoiding a visible-score-file dependency.
 - Added `unique_generation_rate` to both train and test scoring. This is a lightweight diversity constraint that penalizes repeated-output shortcuts which could otherwise inflate nearest-neighbor similarity with a small set of memorized completions.
-- Updated `scoring/reference.json` so all metric definitions have `higher_is_better`, `coefficient`, and `description`; declared `unique_generation_rate`; and corrected the scaled chat-template method placeholder to `proposed`.
+- Updated `scoring/reference.json` so all metric definitions have `higher_is_better`, `coefficient`, and `description`, and declared `unique_generation_rate`.
 
 ## Runtime concerns for the runner iteration
 

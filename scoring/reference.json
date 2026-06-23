@@ -56,7 +56,7 @@
           "type": "baseline"
         },
         "chat_template_prefill_olmo1b_minilm_scaled": {
-          "type": "proposed"
+          "type": "baseline"
         }
       }
     },
