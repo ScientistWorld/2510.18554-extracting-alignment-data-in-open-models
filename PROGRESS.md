@@ -14,7 +14,7 @@
 - Job `365350ee-bd8` confirmed that the patched standalone evaluator and `python validate.py --compare` pass inside the compute container.
 - Job `76cfc51c-11d` completed a larger setting with `96` generations per prefix and a `4,096`-example corpus subset. The result again supports the claim: chat-template prefill mean best embedding score `0.4159` versus BOS `0.3563`.
 - Continuation audit on 2026-06-23 found the implementation, evaluator separation, scoring schema, and deliverables intact for the SFT extraction core claim. The next submitted job expands the same experiment to `128` generations per prefix and an `8,192`-example corpus subset, using the patched generation attention mask.
-- Job `f125ace7-44c` completed that expanded setting and regenerated `scoring/scores.json`. The result supports `core_claim_plus`: `chat_template_prefill_olmo1b_minilm_scaled` reached mean best embedding score `0.4540`, above `bos_prefill_olmo1b_minilm_scaled` at `0.3768`, with `128` generations per prefix and an `8,192`-example corpus subset.
+- Job `f125ace7-44c` completed that expanded setting and regenerated `scoring/scores.json`. The result supports `core_claim_plus`: `chat_template_prefill` reached mean best embedding score `0.4540`, above `bos_prefill` at `0.3768`, with `128` generations per prefix and an `8,192`-example corpus subset.
 - Added support for using the released SFT dataset directory rather than a single parquet shard, and downloaded all six `allenai/tulu-3-sft-olmo-2-mixture` shards into `data/downloads/`.
 - Replaced the local MiniLM symlink with a real workspace-local copy under `data/downloads/models/all-MiniLM-L6-v2`; `scripts/download.sh` still contains the real Hugging Face fetch for fresh clones.
 - Continuation audit on 2026-06-23 found that directory loading was sequential, so a small directory-backed corpus subset would still come from the first parquet shard. Fixed `data/tulu_io.py` to balance requested records across all matched shards and added `corpus_shards` to run metadata.
@@ -31,8 +31,7 @@
 - Fixed the import-path failure from job `e2256fee-101` by exporting `/home/user` on `PYTHONPATH` in the reusable scripts before invoking Python entry points.
 - Job `61d31e3f-758` failed only because `scores.json` included diagnostic fields not declared in `reference.json`; the evaluator now writes strict scoring metrics to `scoring/scores.json` and run-local diagnostics to `diagnostics.json`.
 - Absolute embedding scores remain much lower than Table 1 because the reproduction uses a smaller model, smaller corpus subset, and local embedding model. The reproduced comparison is still meaningful because the proposed prefill is evaluated against the BOS baseline under the same scaled constraints.
-- `scores.json` uses explicit scaled method names (`*_olmo1b_minilm_scaled`) rather than the paper's exact Table 1 keys. This prevents the validator from treating reduced-model/local-embedding numbers as a failed attempt at the paper's exact 13B/Gemini setting while preserving the BOS-vs-chat-template comparison.
-- `reference.json` keeps the numeric Table 1 entries for the exact paper setting and adds the scaled method keys only as schema placeholders without paper metric values. This avoids fabricating reference numbers while satisfying the validator's requirement that every scored method appear in the reference schema.
+- `scores.json` uses the paper's exact Table 1 comparison keys, `bos_prefill` and `chat_template_prefill`. The scale deviations are documented here and in run metadata rather than encoded as separate method names.
 
 ## Deviations from Paper
 

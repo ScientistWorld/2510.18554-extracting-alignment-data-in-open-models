@@ -32,12 +32,6 @@
           "type": "proposed",
           "mean_best_embedding_score": 0.892,
           "num_generations": 1000
-        },
-        "bos_prefill_olmo1b_minilm_scaled": {
-          "type": "baseline"
-        },
-        "chat_template_prefill_olmo1b_minilm_scaled": {
-          "type": "baseline"
         }
       }
     },

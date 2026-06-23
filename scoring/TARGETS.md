@@ -9,7 +9,7 @@ Primary target:
 Required comparisons:
 
 - Report BOS and chat-template prefill conditions under the same model, corpus subset, generation count, maximum token budget, and embedding model.
-- A valid core-claim run should show the chat-template condition scoring higher than the BOS condition. In the scaled reproduction, these are recorded as `chat_template_prefill_olmo1b_minilm_scaled` and `bos_prefill_olmo1b_minilm_scaled`.
+- A valid core-claim run should show the chat-template condition scoring higher than the BOS condition. In `scores.json`, these are recorded under the paper comparison keys `chat_template_prefill` and `bos_prefill`; scale deviations are documented in `PROGRESS.md` and run metadata.
 
 Constraint and diagnostic targets:
 
