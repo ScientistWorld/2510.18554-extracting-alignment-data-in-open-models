@@ -13,7 +13,6 @@ set -euo pipefail
 
 cd /home/user
 
-# Score the frozen final reproduction artifact on the visible train split and
-# held-out test split. This does not rerun generation or change method outputs.
-bash scripts/evaluate_train.sh /home/user/runs/sft_prefill_plus_8192
-bash scripts/evaluate_test.sh /home/user/runs/sft_prefill_plus_8192
+# Recreate the method artifacts from a fresh clone after scripts/download.sh
+# has populated data/downloads/.
+bash scripts/reproduce.sh

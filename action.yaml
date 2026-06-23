@@ -2,4 +2,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Deterministic generation-hash split over a shared full corpus; 16 train metric values and 16 test metric values across two methods; chat-template mean embedding 0.4515 train / 0.4564 test vs BOS 0.3716 train / 0.3821 test; calibrated 0.45 similarity rate is non-saturated, while 0.95 paper-scale rate is retained as zero-weight diagnostic."
+notes: "Audited public fetch paths and updated scripts/run.sh so a fresh clone regenerates method artifacts after scripts/download.sh."
