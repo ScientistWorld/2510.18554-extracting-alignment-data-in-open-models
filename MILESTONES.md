@@ -29,4 +29,4 @@
 - This reproduces the paper's core extraction claim beyond the initial smoke setting while preserving the same algorithm and evaluation contract.
 
 ## Stop Justification
-- Stopping at `core_claim_plus`. The remaining reported downstream-utility claim would require training/evaluating a model on extracted data, which is a substantially larger SFT campaign and outside the useful scope of this compact reproduction environment.
+- Completed at milestone `core_claim_plus`.
