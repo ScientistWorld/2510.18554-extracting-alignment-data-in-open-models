@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: none**
+**Current: core_claim**
 
 ## Progress Log
 
@@ -14,5 +14,10 @@
 - Fixed the script entry points to export `/home/user` on `PYTHONPATH`.
 - Resubmitting the reduced-scale GPU smoke job; no reproduction milestone is claimed until it completes.
 
+### [2026-06-23 04:24] - core_claim
+- Job `61d31e3f-758` ran the OLMo 2 SFT generation and nearest-neighbor embedding evaluation on the reduced-scale setting.
+- The chat-template prefill reproduced the claimed direction of effect: mean best embedding score `0.3505` versus `0.3049` for BOS-only, with the same `24` generations per prefix constraint.
+- Fixed `scores.json` schema so it contains only metrics declared in `reference.json`; extra semantic-threshold and string-similarity diagnostics are stored in the run directory instead.
+
 ## Stop Justification
-- Not stopped. A GPU smoke job is being submitted next.
+- Not stopped. A CPU-only validation job is being submitted to rerun the patched standalone evaluator against the completed artifacts.

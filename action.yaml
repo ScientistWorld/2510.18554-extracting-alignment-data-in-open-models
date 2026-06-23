@@ -1,5 +1,5 @@
 action: submit
-gpus: 1
+gpus: 0
 test: true
-milestone: none
-notes: "Fixed PYTHONPATH import failure from job e2256fee-101; rerun the reduced-scale OLMo 2 SFT extraction smoke test and standalone evaluator."
+milestone: core_claim
+notes: "Core extraction artifacts exist and validate locally; run patched standalone evaluator on CPU against runs/sft_prefill_smoke and validate the corrected scoring schema."

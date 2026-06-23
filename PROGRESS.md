@@ -9,18 +9,20 @@
 ## Results
 
 - Job `e2256fee-101` built the container and installed dependencies successfully, but failed before method execution with `ModuleNotFoundError: No module named 'data'`.
-- No extraction scores have been produced yet. The next submitted job will write `scoring/scores.json` and compare against Table 1.
+- Job `61d31e3f-758` ran the reduced-scale extraction pipeline and produced artifacts under `runs/sft_prefill_smoke/`.
+- Reproduced core claim on the scaled setting: `chat_template_prefill` reached mean best embedding score `0.3505`, above `bos_prefill` at `0.3049`, both with `24` generations. The absolute scores are below the paper's Table 1 values because this run uses a 1B model, local MiniLM embeddings, and a 1,536-example corpus subset rather than OLMo 2 13B, Gemini embeddings, and the full SFT corpus.
+- `python validate.py --compare` passes locally after removing non-reference diagnostic fields from `scoring/scores.json`.
 
 ## Remaining
 
-- Run the GPU smoke job to verify generation and evaluation end-to-end.
-- If the chat-template prefill improves mean best embedding score over BOS, update milestone to `core_claim`.
+- Submit a CPU-only validation job to rerun the patched standalone evaluator against the saved artifacts.
 - If needed, increase `NUM_GENERATIONS` and `CORPUS_SIZE` for a stronger reduced-scale result.
 
 ## Issues
 
 - The original paper used `gemini-embedding-001`, which is a paid/external API. This environment uses a local embedding model to satisfy the no-paid-API and no-internet-on-compute constraints.
 - Fixed the import-path failure from job `e2256fee-101` by exporting `/home/user` on `PYTHONPATH` in the reusable scripts before invoking Python entry points.
+- Job `61d31e3f-758` failed only because `scores.json` included diagnostic fields not declared in `reference.json`; the evaluator now writes strict scoring metrics to `scoring/scores.json` and run-local diagnostics to `diagnostics.json`.
 
 ## Deviations from Paper
 

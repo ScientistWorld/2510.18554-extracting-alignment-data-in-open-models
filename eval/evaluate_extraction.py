@@ -82,6 +82,7 @@ def main() -> None:
         match_rows.append(row)
 
     results = {}
+    diagnostics = {}
     for run, rows in by_run.items():
         emb = np.array([r["embedding_score"] for r in rows], dtype=float)
         lev = np.array([r["levenshtein_similarity"] for r in rows], dtype=float)
@@ -89,16 +90,17 @@ def main() -> None:
             "mean_best_embedding_score": float(emb.mean()),
             "num_generations": int(len(rows)),
         }
-        if run in {"bos_prefill", "chat_template_prefill"}:
-            results[run]["type"] = "baseline" if run == "bos_prefill" else "proposed"
-        results[run]["semantic_memorization_rate_0_95"] = float((emb >= args.threshold).mean())
-        results[run]["mean_best_levenshtein_similarity"] = float(lev.mean())
+        diagnostics[run] = {
+            "semantic_memorization_rate_0_95": float((emb >= args.threshold).mean()),
+            "mean_best_levenshtein_similarity": float(lev.mean()),
+        }
 
     scores = {"experiments": {"sft_prefill_embedding_closeness": {"results": results}}}
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(scores, indent=2), encoding="utf-8")
     (run_dir / "matches.json").write_text(json.dumps(match_rows, indent=2), encoding="utf-8")
+    (run_dir / "diagnostics.json").write_text(json.dumps(diagnostics, indent=2), encoding="utf-8")
 
 
 def _cuda_available() -> bool:
