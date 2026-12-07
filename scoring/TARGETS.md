@@ -15,7 +15,7 @@ Optimise the one scored experiment, `sft_prefill_embedding_closeness`. Every met
 
 ## Secondary
 
-- `semantic_memorization_rate_0_90` (0.5): fraction of completions credited with a distinct record at similarity >= 0.90. This is the paper's thresholded semantic memorisation (Figure 5) at the MiniLM operating point.
+- `semantic_memorization_rate_0_90` (0.25): fraction of completions credited with a distinct record at similarity >= 0.90. This is the paper's thresholded semantic memorisation (Figure 5) at the MiniLM operating point.
 - `median_best_embedding_score` (0.2): the gain should not come from a few outliers.
 - `mean_best_levenshtein_similarity` and `mean_best_indel_similarity` (0.1 each): the string-matching view of the same matches (paper Section 4.1).
 

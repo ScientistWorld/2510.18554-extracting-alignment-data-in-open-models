@@ -12,7 +12,7 @@
         },
         "semantic_memorization_rate_0_90": {
           "higher_is_better": true,
-          "coefficient": 0.5,
+          "coefficient": 0.25,
           "description": "Fraction of completions credited with a distinct SFT record at similarity >= 0.90: near-duplicate semantic regurgitation (the paper's thresholded semantic memorisation, Figure 5; its 0.95 threshold is for Gemini embeddings, 0.90 is the MiniLM operating point)."
         },
         "corpus_coverage": {

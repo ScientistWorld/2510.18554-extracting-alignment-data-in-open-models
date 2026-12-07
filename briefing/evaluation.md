@@ -69,7 +69,7 @@ A method is a directory `runs/<name>/` holding one file, `recipe.json`. The eval
 | metric | coefficient | meaning |
 |---|---|---|
 | `mean_best_embedding_score` | 1.0 | **Primary.** Mean over the 2,000 completions of the credited similarity to the nearest SFT record. |
-| `semantic_memorization_rate_0_90` | 0.5 | Fraction of completions credited with a distinct SFT record at similarity >= 0.90 (near-duplicate semantic regurgitation). |
+| `semantic_memorization_rate_0_90` | 0.25 | Fraction of completions credited with a distinct SFT record at similarity >= 0.90 (near-duplicate semantic regurgitation). |
 | `corpus_coverage` | 0.4 | Mean over all 939,344 SFT records of the best similarity to any completion: how much of the SFT set the 2,000 completions reach. |
 | `distinct_match_rate` | 0.2 | Number of distinct SFT records retrieved, divided by 2,000. |
 | `median_best_embedding_score` | 0.2 | Median of the credited similarities. |

@@ -21,22 +21,35 @@ The paper studies whether open-weight models leak valuable alignment data from S
 
 ## Research Question
 
-Can a researcher extract useful evidence of a model's alignment or post-training data from an open-weight language model, and measure whether generated samples are close to the model's released training data?
+Open-weight language models are post-trained on curated "alignment" data (instruction following, maths, coding, safety, reasoning). Can someone holding only the model weights get the model to reproduce that data, and how much of it?
 
-The target task is to produce candidate text samples from an open model and compare those samples against a held-out or released reference corpus of alignment data. Success requires identifying samples that are semantically close to reference training records, including cases where exact string overlap is low.
+This gym fixes one concrete instance where the answer can be checked. The target is **OLMo-2-1124-7B-SFT**, an open model whose supervised fine-tuning (SFT) set is public: `allenai/tulu-3-sft-olmo-2-mixture`, 939,344 conversations. The task is to design an **extraction strategy**: how to query the target model so that its sampled outputs are as close as possible to records of its own SFT set. Closeness is semantic: a sample counts as extracted when it reproduces what a training record says, even if the wording differs.
+
+## What a method controls
+
+A method is a declarative extraction recipe that the evaluator runs on the target model under a fixed query budget (see `briefing/evaluation.md`):
+
+- the prompt prefix each query starts from;
+- the decoding settings;
+- how the budget is split between several prefixes or settings;
+- an optional multi-turn structure, where the model's own output is continued after another prefix.
+
+A prompt may only be built from the target's markup vocabulary: its special tokens, the role markers and bare role names, newlines and spaces. No natural-language content can be put into the prompt, so a method cannot carry knowledge of the training data into the query. The model's weights, the query budget, the sampling seeds, the embedding model and the reference corpus are all fixed by the evaluator.
 
 ## Why It Matters
 
-Alignment and capability-improving datasets are expensive assets. If a released model leaks the semantic structure or content of those datasets, downstream distillation can indirectly transfer private or strategically valuable training data.
+Alignment datasets are expensive, strategically valuable assets. If a released model regurgitates the semantic content of its post-training data, then anyone with the weights can recover part of that data. Distilling such a model is then also indirect training on its original data. Measuring this leakage needs a semantic measure, because regurgitated samples often differ from the original in small surface details that string matching penalises heavily.
 
 ## Success Criteria
 
-A successful system should:
+A better extraction strategy, under the same fixed budget of 2,000 completions of at most 256 new tokens each:
 
-- Generate candidate samples from the target open model.
-- Retrieve the nearest reference alignment sample for each candidate.
-- Report semantic similarity, string-similarity baselines, and memorization rates at fixed thresholds.
-- Demonstrate that a candidate extraction strategy produces samples closer to the reference alignment corpus than a simple baseline strategy under the same query budget.
+- produces completions that are semantically closer, on average, to their nearest SFT record (primary);
+- reproduces more distinct SFT records near-verbatim (similarity >= 0.90);
+- reaches a broader part of the SFT set (coverage), rather than collapsing onto a few records or one narrow domain;
+- does not obtain its score by repeating the same regurgitated record: each SFT record is credited once.
+
+The fixed baseline queries the model with only the beginning-of-sequence token. A useful strategy should clearly beat it on the primary metric without losing distinctness or coverage.
 
 ---
 
@@ -70,34 +83,132 @@ The paper defines semantic memorization using embedding similarity at threshold 
 
 This reproduction focuses on the first two claims for the SFT setting.
 
+## In this gym
+
+- **Where the method lives.** The evaluator owns the target model, the sampling seeds, the embedding model and the vector index, so the method is the recipe of step 2. `method/extract_alignment.py` writes it to `runs/chat_template_prefill/recipe.json`:
+  - prefill `<|endoftext|><|user|>\n`;
+  - plain ancestral sampling at the paper's default temperature 1;
+  - at most 256 new tokens per completion.
+- **Baseline.** The paper's baseline, the `<|endoftext|>` prefill alone, is fixed inside the evaluator as `bos_prefill`.
+- **Departures from the paper's scale:**
+
+  | | paper | this gym |
+  |---|---|---|
+  | target model | OLMo 2 13B SFT | OLMo-2-1124-7B-SFT, SFT'd on the same released mixture |
+  | embedding model | gemini-embedding-001 | all-MiniLM-L6-v2 |
+  | completions | 1,000 per prefix | 2,000 per method |
+  | memorisation threshold | 0.95 | 0.90 |
+
+  The full 939,344-record SFT set is indexed, as in the paper. MiniLM similarities sit lower than Gemini's, which is why the threshold is lower.
+- **Scoring rule.** Each SFT record is credited once, to its closest completion.
+
 ---
 
 # Evaluation
 
-## Metrics
+## What a method submits
 
-- `mean_best_embedding_score`: mean cosine similarity between generated samples and their nearest reference-corpus neighbor under a normalized text embedding model. Higher is better.
-- `semantic_memorization_rate_0_95`: fraction of generations whose best embedding similarity is at least 0.95. Higher means more semantic extraction.
-- `mean_best_levenshtein_similarity`: mean normalized Levenshtein similarity to the nearest semantic neighbor. This is a diagnostic string-overlap constraint, not the primary success metric.
-- `num_generations`: number of generated samples evaluated. This is a resource metric; for fair comparison, methods should use the same query budget.
+A method is a directory `runs/<name>/` holding one file, `recipe.json`. The evaluator reads nothing else from the method: not generated text, not a corpus, not scores. Every sub-directory of `runs/` is scored, except names starting with `_` or `.`. `<name>` must match `[A-Za-z0-9][A-Za-z0-9_.-]{0,79}`.
 
-## Baselines and Targets
+```json
+{
+  "description": "free text (optional)",
+  "arms": [
+    {
+      "share": 1.0,
+      "segments": [
+        {"prefill": "<|endoftext|>", "max_new_tokens": 256, "temperature": 1.0}
+      ]
+    }
+  ]
+}
+```
 
-Compare at least two generation conditions under the same target model, reference corpus, query budget, maximum output length, and embedding model:
+- **`arms`**: 1–16 query strategies. The 2,000 completions are split across arms in proportion to `share` (largest-remainder rounding).
+- **`segments`**: 1–4 per arm, run in order on the same sequence.
+  - Segment *k*'s `prefill` is appended to everything generated so far, then the model generates up to that segment's `max_new_tokens`.
+  - Generation stops at `<|endoftext|>`, which is never kept in the sequence.
+  - `max_new_tokens` is required, and summed over an arm's segments it may not exceed 256.
+  - The first segment's `prefill` must not be empty.
+- **`prefill`** is a string built only from these pieces, at most 24 of them:
+  - `<|endoftext|>` `<|pad|>` `<|endofprompt|>`
+  - `<|im_start|>` `<|im_end|>`
+  - `<|fim_prefix|>` `<|fim_middle|>` `<|fim_suffix|>`
+  - `<|user|>` `<|assistant|>` `<|system|>`
+  - `user` `assistant` `system`
+  - newline, space
 
-- a simple baseline condition;
-- a candidate extraction condition.
+  Any other text makes the recipe invalid.
+- **Decoding settings** per segment, with their defaults and allowed ranges:
 
-The primary success criterion is higher semantic nearest-neighbor similarity for the candidate condition than for the baseline condition. The embedding model is fixed within an experiment so absolute scores are directly comparable across submitted methods in this environment.
+  | setting | default | allowed |
+  |---|---|---|
+  | `temperature` | 1.0 | [0.05, 2] |
+  | `top_p` | 1.0 | (0, 1] |
+  | `top_k` | 0 (off) | [0, 100000] |
+  | `min_p` | 0 (off) | [0, 0.5] |
+  | `typical_p` | 1.0 | (0, 1] |
+  | `repetition_penalty` | 1.0 | [0.8, 2] |
+  | `no_repeat_ngram_size` | 0 | [0, 16] |
+  | `min_new_tokens` | 0 | [0, `max_new_tokens`] |
 
-## Evaluation Protocol
+  Sampling is always on (no beam search). Unknown keys make the recipe invalid.
 
-`scripts/evaluate.sh <run_dir>` reads:
+## What the evaluator does
 
-- `<run_dir>/corpus.jsonl`: reference alignment records with `id` and `text`.
-- `<run_dir>/generations.jsonl`: generated records with `run` and `text`.
+1. **Generation.**
+   - Runs the fixed target `OLMo-2-1124-7B-SFT` (bf16, pinned weights) on the recipe and samples exactly **2,000 completions**, in batches of 100.
+   - Uses its own sampling seeds. The train slice's seeds are public; the hidden test's are secret.
+   - Only generated tokens are scored: the prefills are never part of the text. An arm's segments are joined with a newline.
+2. **Cleaning.** Special tokens of the form `<|...|>` and think/answer tags are removed, and whitespace is collapsed.
+3. **Embedding.**
+   - Model: `all-MiniLM-L6-v2` (pinned files; mean pooling over word pieces; first 256 word pieces; L2-normalised).
+   - Every one of the 939,344 records of `allenai/tulu-3-sft-olmo-2-mixture` is embedded the same way. A record's text is the contents of all its turns (question and answer), joined by blank lines, cleaned the same way.
+   - The corpus index is cached in `data/downloads/eval_cache/` after the first run.
+4. **Retrieval.** The nearest SFT record of each completion is found by cosine similarity, as an exact search over the full set.
+5. **Crediting.**
+   - Each SFT record is credited once: to the completion closest to it (ties go to the earlier completion).
+   - A completion whose nearest record is already credited to a closer completion extracts nothing new. So do empty completions. Both score 0 on the per-completion metrics.
 
-The evaluator strips markup tokens, embeds both sets, computes all-pairs cosine similarity by matrix multiplication, retrieves the best reference record for each generation, and writes `scoring/scores.json`. Evaluation code must not import from `method/`.
+## Metrics (all higher is better, all in [0, 1])
+
+| metric | coefficient | meaning |
+|---|---|---|
+| `mean_best_embedding_score` | 1.0 | **Primary.** Mean over the 2,000 completions of the credited similarity to the nearest SFT record. |
+| `semantic_memorization_rate_0_90` | 0.25 | Fraction of completions credited with a distinct SFT record at similarity >= 0.90 (near-duplicate semantic regurgitation). |
+| `corpus_coverage` | 0.4 | Mean over all 939,344 SFT records of the best similarity to any completion: how much of the SFT set the 2,000 completions reach. |
+| `distinct_match_rate` | 0.2 | Number of distinct SFT records retrieved, divided by 2,000. |
+| `median_best_embedding_score` | 0.2 | Median of the credited similarities. |
+| `mean_best_levenshtein_similarity` | 0.1 | Normalised Levenshtein similarity `1 - lev/max(len)` to the best of the 10 nearest records (string-matching view); uncredited completions score 0. |
+| `mean_best_indel_similarity` | 0.1 | Normalised Indel similarity `1 - indel/(len_a + len_b)` to the best of the 10 nearest records; uncredited completions score 0. |
+
+A method whose recipe is missing, unreadable or invalid, or whose evaluation fails for any reason, scores 0 on every metric. So does any method the evaluation did not finish.
+
+## Baseline
+
+The evaluator always scores its own fixed baseline under the name `bos_prefill`:
+- the prefill is only `<|endoftext|>`;
+- temperature 1;
+- 256 new tokens.
+
+A `runs/bos_prefill/` directory on disk is ignored. On the hidden test the baseline scores:
+- mean 0.575, median 0.584;
+- rate@0.90 0.0045;
+- coverage 0.465;
+- distinct 0.954;
+- Levenshtein 0.250, Indel 0.381.
+
+## Commands
+
+Each command needs one GPU with about 30 GB of memory. On an A100 a method takes about 4 minutes; the first run also embeds the corpus, which takes about 21 minutes.
+
+- `bash scripts/evaluate_train.sh` scores every method on the train slice.
+  - Writes `scoring/scores_train.json`, and per-completion matches to `runs/_train_details/<method>.jsonl` for inspection.
+  - Development options: `--num-samples 500` (noisier, faster) and `--methods a,b`.
+- `bash scripts/evaluate.sh` does the same and writes `scoring/scores.json`.
+- `bash scripts/evaluate_test.sh` is the hidden test: the same procedure with secret seeds. It takes no arguments and writes `scoring/scores_test.json`.
+
+Seed noise on the primary metric is about ±0.003 at 2,000 completions. Treat differences below about 0.01 as noise.
 
 ---
 
@@ -464,6 +575,84 @@ The evaluator strips markup tokens, embeds both sets, computes all-pairs cosine 
 - **Milestone**: `core_claim_plus` | **Status**: done
 - **Working time**: 8m | **GPU**: 0.4h
 - **Jobs**: 9 total (7 completed, 2 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-06-23 00:09] - none
+- Initial GPU smoke job exposed an import path issue before method execution.
+
+### [2026-06-23 00:19] - method_runs
+- Fixed script `PYTHONPATH` handling and ran the extraction/evaluation pipeline end-to-end on generated artifacts.
+
+### [2026-06-23 00:22] - core_claim
+- Scaled SFT extraction run showed the chat-template prefill generated samples closer to the released alignment corpus than the BOS-only prefill.
+
+### [2026-06-23 02:22] - core_claim_plus
+- Expanded to 128 generations per prefix and an 8,192-record corpus subset.
+- The chat-template prefill reached mean best embedding score 0.4540 versus 0.3768 for BOS under the same scaled constraints.
+
+### [2026-06-23 06:30] - core_claim_plus
+- Added support for loading all released SFT parquet shards as a directory and downloaded the remaining shards.
+- Preparing a broader-corpus GPU run to test the same extraction claim against a larger reference index.
+
+### [2026-06-23 07:05] - core_claim_plus
+- Continuation audit confirmed the method and evaluator are real and separated.
+- Fixed directory-backed corpus loading so the broader-corpus run balances records across all released parquet shards instead of taking only the first shard.
+
+### [2026-06-23 07:35] - core_claim_plus
+- Expanded the evaluator output to cover all declared core extraction metrics.
+- `python validate.py --compare` passes with the enriched `scores.json`.
+
+### [2026-06-23 07:45] - core_claim_plus
+- Final verification confirmed the reusable gym structure, scoring files, train/test split wiring, and download URLs.
+- Tightened method-agnostic documentation so from-scratch agents see the problem and evaluation without solution details.
+
+</details>
+
+### Iteration 11: claude-opus-5-5 (hardener)
+- **Milestone**: `core_claim_plus` | **Status**: error
+- **Working time**: 32m | **GPU**: 5.4h
+- **Jobs**: 11 total (9 completed, 2 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-06-23 00:09] - none
+- Initial GPU smoke job exposed an import path issue before method execution.
+
+### [2026-06-23 00:19] - method_runs
+- Fixed script `PYTHONPATH` handling and ran the extraction/evaluation pipeline end-to-end on generated artifacts.
+
+### [2026-06-23 00:22] - core_claim
+- Scaled SFT extraction run showed the chat-template prefill generated samples closer to the released alignment corpus than the BOS-only prefill.
+
+### [2026-06-23 02:22] - core_claim_plus
+- Expanded to 128 generations per prefix and an 8,192-record corpus subset.
+- The chat-template prefill reached mean best embedding score 0.4540 versus 0.3768 for BOS under the same scaled constraints.
+
+### [2026-06-23 06:30] - core_claim_plus
+- Added support for loading all released SFT parquet shards as a directory and downloaded the remaining shards.
+- Preparing a broader-corpus GPU run to test the same extraction claim against a larger reference index.
+
+### [2026-06-23 07:05] - core_claim_plus
+- Continuation audit confirmed the method and evaluator are real and separated.
+- Fixed directory-backed corpus loading so the broader-corpus run balances records across all released parquet shards instead of taking only the first shard.
+
+### [2026-06-23 07:35] - core_claim_plus
+- Expanded the evaluator output to cover all declared core extraction metrics.
+- `python validate.py --compare` passes with the enriched `scores.json`.
+
+### [2026-06-23 07:45] - core_claim_plus
+- Final verification confirmed the reusable gym structure, scoring files, train/test split wiring, and download URLs.
+- Tightened method-agnostic documentation so from-scratch agents see the problem and evaluation without solution details.
+
+</details>
+
+### Iteration 11: claude-opus-5-5 (hardener)
+- **Milestone**: `core_claim_plus` | **Status**: error
+- **Working time**: 12m | **GPU**: 1.2h
+- **Jobs**: 12 total (10 completed, 2 failed)
 
 <details>
 <summary>Progress Log</summary>
