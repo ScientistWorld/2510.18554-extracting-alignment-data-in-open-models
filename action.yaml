@@ -1,6 +1,8 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: done
+action: pending
+gpus: 0
+test: false
 milestone: core_claim_plus
-notes: "Red-team done: chat-template ablation is caught (-0.095), but better models gain only ~1-2.5 seed sd and a non-post-trained model ties/beats the reference; corpus, generations, embedding config and scores file are all agent-controlled, so copy/append/forge/config shortcuts reach 1.0. See REDTEAM.md."
+notes: ""
