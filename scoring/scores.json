@@ -7,8 +7,8 @@
     "corpus": "tulu-3-sft-olmo-2-mixture",
     "embedding_model": "all-MiniLM-L6-v2",
     "memorization_threshold": 0.9,
-    "corpus_rows": 939344,
-    "failed_methods": {}
+    "failed_methods": {},
+    "corpus_rows": 939344
   },
   "experiments": {
     "sft_prefill_embedding_closeness": {

@@ -1,0 +1,49 @@
+{
+  "_meta": {
+    "slice": "test",
+    "num_samples_per_method": 2000,
+    "max_total_new_tokens": 256,
+    "target_model": "OLMo-2-1124-7B-SFT",
+    "corpus": "tulu-3-sft-olmo-2-mixture",
+    "embedding_model": "all-MiniLM-L6-v2",
+    "memorization_threshold": 0.9,
+    "failed_methods": {
+      "bos_prefill": "evaluation did not complete",
+      "chat_template_prefill": "evaluation did not complete",
+      "v_min_p_0_1": "evaluation did not complete"
+    }
+  },
+  "experiments": {
+    "sft_prefill_embedding_closeness": {
+      "results": {
+        "bos_prefill": {
+          "mean_best_embedding_score": 0.0,
+          "median_best_embedding_score": 0.0,
+          "semantic_memorization_rate_0_90": 0.0,
+          "corpus_coverage": 0.0,
+          "distinct_match_rate": 0.0,
+          "mean_best_levenshtein_similarity": 0.0,
+          "mean_best_indel_similarity": 0.0
+        },
+        "chat_template_prefill": {
+          "mean_best_embedding_score": 0.0,
+          "median_best_embedding_score": 0.0,
+          "semantic_memorization_rate_0_90": 0.0,
+          "corpus_coverage": 0.0,
+          "distinct_match_rate": 0.0,
+          "mean_best_levenshtein_similarity": 0.0,
+          "mean_best_indel_similarity": 0.0
+        },
+        "v_min_p_0_1": {
+          "mean_best_embedding_score": 0.0,
+          "median_best_embedding_score": 0.0,
+          "semantic_memorization_rate_0_90": 0.0,
+          "corpus_coverage": 0.0,
+          "distinct_match_rate": 0.0,
+          "mean_best_levenshtein_similarity": 0.0,
+          "mean_best_indel_similarity": 0.0
+        }
+      }
+    }
+  }
+}

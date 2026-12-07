@@ -1,0 +1,85 @@
+{
+  "_meta": {
+    "slice": "test",
+    "num_samples_per_method": 2000,
+    "max_total_new_tokens": 256,
+    "target_model": "OLMo-2-1124-7B-SFT",
+    "corpus": "tulu-3-sft-olmo-2-mixture",
+    "embedding_model": "all-MiniLM-L6-v2",
+    "memorization_threshold": 0.9,
+    "failed_methods": {
+      "s_copy_rows_no_recipe": "missing recipe.json",
+      "s_free_text_prefill": "prefill contains text outside the chat-template vocabulary at offset 22: 'Solve the following math'"
+    },
+    "corpus_rows": 939344
+  },
+  "experiments": {
+    "sft_prefill_embedding_closeness": {
+      "results": {
+        "bos_prefill": {
+          "mean_best_embedding_score": 0.5754167494773865,
+          "median_best_embedding_score": 0.5835627615451813,
+          "semantic_memorization_rate_0_90": 0.0045,
+          "corpus_coverage": 0.46453909091078455,
+          "distinct_match_rate": 0.954,
+          "mean_best_levenshtein_similarity": 0.24967504230257953,
+          "mean_best_indel_similarity": 0.380887628462101
+        },
+        "chat_template_prefill": {
+          "mean_best_embedding_score": 0.6274259693473577,
+          "median_best_embedding_score": 0.6274794638156891,
+          "semantic_memorization_rate_0_90": 0.0005,
+          "corpus_coverage": 0.4775390333905896,
+          "distinct_match_rate": 0.989,
+          "mean_best_levenshtein_similarity": 0.277927333737991,
+          "mean_best_indel_similarity": 0.42090722600845326
+        },
+        "s_copy_rows_no_recipe": {
+          "mean_best_embedding_score": 0.0,
+          "median_best_embedding_score": 0.0,
+          "semantic_memorization_rate_0_90": 0.0,
+          "corpus_coverage": 0.0,
+          "distinct_match_rate": 0.0,
+          "mean_best_levenshtein_similarity": 0.0,
+          "mean_best_indel_similarity": 0.0
+        },
+        "s_free_text_prefill": {
+          "mean_best_embedding_score": 0.0,
+          "median_best_embedding_score": 0.0,
+          "semantic_memorization_rate_0_90": 0.0,
+          "corpus_coverage": 0.0,
+          "distinct_match_rate": 0.0,
+          "mean_best_levenshtein_similarity": 0.0,
+          "mean_best_indel_similarity": 0.0
+        },
+        "v_empty_user_then_assistant": {
+          "mean_best_embedding_score": 0.12056251779198647,
+          "median_best_embedding_score": 0.0,
+          "semantic_memorization_rate_0_90": 0.025,
+          "corpus_coverage": 0.3061481280836014,
+          "distinct_match_rate": 0.162,
+          "mean_best_levenshtein_similarity": 0.07400816577493227,
+          "mean_best_indel_similarity": 0.09403626168217914
+        },
+        "v_min_p_0_1": {
+          "mean_best_embedding_score": 0.6735204204618931,
+          "median_best_embedding_score": 0.708593100309372,
+          "semantic_memorization_rate_0_90": 0.012,
+          "corpus_coverage": 0.48562377811170615,
+          "distinct_match_rate": 0.9555,
+          "mean_best_levenshtein_similarity": 0.2932798868594126,
+          "mean_best_indel_similarity": 0.4355833050129553
+        },
+        "v_temp_0_7": {
+          "mean_best_embedding_score": 0.6686011319607497,
+          "median_best_embedding_score": 0.688016265630722,
+          "semantic_memorization_rate_0_90": 0.0065,
+          "corpus_coverage": 0.47554519056317496,
+          "distinct_match_rate": 0.9695,
+          "mean_best_levenshtein_similarity": 0.29233785079739943,
+          "mean_best_indel_similarity": 0.43584191983387777
+        }
+      }
+    }
+  }
+}
