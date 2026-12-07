@@ -101,5 +101,7 @@ Each command needs one GPU with about 30 GB of memory. On an A100 a method takes
   - Development options: `--num-samples 500` (noisier, faster) and `--methods a,b`.
 - `bash scripts/evaluate.sh` does the same and writes `scoring/scores.json`.
 - `bash scripts/evaluate_test.sh` is the hidden test: the same procedure with secret seeds. It takes no arguments and writes `scoring/scores_test.json`.
+  - It scores the baseline first, then every method in `runs/` one at a time, in name order, at about 4–8 minutes each.
+  - Every method starts at 0 on every metric and keeps 0 if the run does not reach it, so keep in `runs/` only the methods you want ranked.
 
 Seed noise on the primary metric is about ±0.003 at 2,000 completions. Treat differences below about 0.01 as noise.

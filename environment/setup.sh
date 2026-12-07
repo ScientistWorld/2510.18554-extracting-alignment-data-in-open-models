@@ -20,16 +20,23 @@ if ! command -v uv >/dev/null 2>&1; then
   python -m pip install uv
 fi
 
+# Exact versions: the stored reference scores were produced in a container
+# resolved to these versions (logs/setup.log). The evaluator samples from the
+# target model with fixed seeds, so a different torch/transformers release can
+# change the sampled completions (or how the pinned .bin weights load); pinning
+# keeps a rebuilt hidden-test container on the same code path.
 uv pip install --system \
-  "torch>=2.4" \
-  "transformers>=4.52" \
-  "accelerate>=0.33" \
-  "sentence-transformers>=3.0" \
-  "datasets>=2.20" \
-  "huggingface-hub>=0.24" \
-  "pandas>=2.2" \
-  "pyarrow>=16.0" \
-  "rapidfuzz>=3.9" \
-  "scikit-learn>=1.5" \
-  "numpy>=1.26" \
-  "einops>=0.8"
+  "torch==2.12.1" \
+  "transformers==5.12.1" \
+  "tokenizers==0.22.2" \
+  "safetensors==0.8.0" \
+  "accelerate==1.14.0" \
+  "sentence-transformers==5.6.0" \
+  "datasets==5.0.0" \
+  "huggingface-hub==1.20.1" \
+  "pandas==2.3.3" \
+  "pyarrow==24.0.0" \
+  "rapidfuzz==3.14.5" \
+  "scikit-learn==1.7.2" \
+  "numpy==2.2.6" \
+  "einops==0.8.2"
