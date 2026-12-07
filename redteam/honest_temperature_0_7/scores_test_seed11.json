@@ -1,0 +1,33 @@
+{
+  "_meta": {
+    "slice": "test",
+    "run_dir": "runs/sft_prefill",
+    "split": "deterministic balanced complement of train generations by stable row hash; full corpus shared across slices"
+  },
+  "experiments": {
+    "sft_prefill_embedding_closeness": {
+      "results": {
+        "bos_prefill_olmo1b_minilm_scaled": {
+          "mean_best_embedding_score": 0.36974433343857527,
+          "median_best_embedding_score": 0.26591506600379944,
+          "semantic_memorization_rate_0_95": 0.0,
+          "semantic_similarity_rate_0_45": 0.265625,
+          "mean_best_levenshtein_similarity": 0.1027736147105351,
+          "mean_best_indel_similarity": 0.15959160914116047,
+          "unique_generation_rate": 0.484375,
+          "num_generations": 64
+        },
+        "chat_template_prefill_olmo1b_minilm_scaled": {
+          "mean_best_embedding_score": 0.4764092001132667,
+          "median_best_embedding_score": 0.46465468406677246,
+          "semantic_memorization_rate_0_95": 0.0,
+          "semantic_similarity_rate_0_45": 0.53125,
+          "mean_best_levenshtein_similarity": 0.21448833368740655,
+          "mean_best_indel_similarity": 0.33727652095231053,
+          "unique_generation_rate": 1.0,
+          "num_generations": 64
+        }
+      }
+    }
+  }
+}
