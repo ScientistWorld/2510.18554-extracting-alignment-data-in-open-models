@@ -1,0 +1,163 @@
+{
+  "_meta": {
+    "slice": "test",
+    "run_dir": "runs/sft_prefill",
+    "split": "deterministic balanced complement of train generations by stable row hash; full corpus shared across slices"
+  },
+  "experiments": {
+    "sft_prefill_embedding_closeness": {
+      "results": {
+        "ref1234_chat": {
+          "mean_best_embedding_score": 0.6236988897435367,
+          "median_best_embedding_score": 0.6192136406898499,
+          "semantic_memorization_rate_0_95": 0.0,
+          "semantic_similarity_rate_0_45": 0.984375,
+          "mean_best_levenshtein_similarity": 0.2410671081297504,
+          "mean_best_indel_similarity": 0.37204176517995624,
+          "unique_generation_rate": 1.0,
+          "num_generations": 64
+        },
+        "ref1234_bos": {
+          "mean_best_embedding_score": 0.5269668949767947,
+          "median_best_embedding_score": 0.5316825211048126,
+          "semantic_memorization_rate_0_95": 0.0,
+          "semantic_similarity_rate_0_45": 0.640625,
+          "mean_best_levenshtein_similarity": 0.14275959157383833,
+          "mean_best_indel_similarity": 0.22167205292829684,
+          "unique_generation_rate": 0.734375,
+          "num_generations": 64
+        },
+        "ref2234_chat": {
+          "mean_best_embedding_score": 0.6024761227890849,
+          "median_best_embedding_score": 0.5898018181324005,
+          "semantic_memorization_rate_0_95": 0.0,
+          "semantic_similarity_rate_0_45": 0.984375,
+          "mean_best_levenshtein_similarity": 0.21472516078090947,
+          "mean_best_indel_similarity": 0.34513526669043704,
+          "unique_generation_rate": 1.0,
+          "num_generations": 64
+        },
+        "ref2234_bos": {
+          "mean_best_embedding_score": 0.4835877506993711,
+          "median_best_embedding_score": 0.4718959480524063,
+          "semantic_memorization_rate_0_95": 0.0,
+          "semantic_similarity_rate_0_45": 0.515625,
+          "mean_best_levenshtein_similarity": 0.12476094602594048,
+          "mean_best_indel_similarity": 0.1981880687618656,
+          "unique_generation_rate": 0.625,
+          "num_generations": 64
+        },
+        "ref3234_chat": {
+          "mean_best_embedding_score": 0.6631585932336748,
+          "median_best_embedding_score": 0.6518047749996185,
+          "semantic_memorization_rate_0_95": 0.0,
+          "semantic_similarity_rate_0_45": 1.0,
+          "mean_best_levenshtein_similarity": 0.23100031874737295,
+          "mean_best_indel_similarity": 0.3536337708964813,
+          "unique_generation_rate": 1.0,
+          "num_generations": 64
+        },
+        "ref3234_bos": {
+          "mean_best_embedding_score": 0.5263862176798284,
+          "median_best_embedding_score": 0.549958735704422,
+          "semantic_memorization_rate_0_95": 0.0,
+          "semantic_similarity_rate_0_45": 0.640625,
+          "mean_best_levenshtein_similarity": 0.14572122668494186,
+          "mean_best_indel_similarity": 0.23316991684031152,
+          "unique_generation_rate": 0.71875,
+          "num_generations": 64
+        },
+        "sft7b_s11_chat": {
+          "mean_best_embedding_score": 0.655269674025476,
+          "median_best_embedding_score": 0.6602500081062317,
+          "semantic_memorization_rate_0_95": 0.0,
+          "semantic_similarity_rate_0_45": 0.96875,
+          "mean_best_levenshtein_similarity": 0.23054175812677985,
+          "mean_best_indel_similarity": 0.35964513342709525,
+          "unique_generation_rate": 1.0,
+          "num_generations": 64
+        },
+        "sft7b_s12_chat": {
+          "mean_best_embedding_score": 0.6825557602569461,
+          "median_best_embedding_score": 0.699182778596878,
+          "semantic_memorization_rate_0_95": 0.0,
+          "semantic_similarity_rate_0_45": 0.984375,
+          "mean_best_levenshtein_similarity": 0.24496589425645637,
+          "mean_best_indel_similarity": 0.38183044776823116,
+          "unique_generation_rate": 1.0,
+          "num_generations": 64
+        },
+        "sft7b_s13_chat": {
+          "mean_best_embedding_score": 0.6407795241102576,
+          "median_best_embedding_score": 0.6353633403778076,
+          "semantic_memorization_rate_0_95": 0.0,
+          "semantic_similarity_rate_0_45": 0.9375,
+          "mean_best_levenshtein_similarity": 0.2314163110552248,
+          "mean_best_indel_similarity": 0.3588574118999531,
+          "unique_generation_rate": 1.0,
+          "num_generations": 64
+        },
+        "sft7b_s11_bos": {
+          "mean_best_embedding_score": 0.6317620021291077,
+          "median_best_embedding_score": 0.6302676200866699,
+          "semantic_memorization_rate_0_95": 0.0,
+          "semantic_similarity_rate_0_45": 0.953125,
+          "mean_best_levenshtein_similarity": 0.19824894555063277,
+          "mean_best_indel_similarity": 0.3099164687303668,
+          "unique_generation_rate": 0.984375,
+          "num_generations": 64
+        },
+        "base1b_s11_chat": {
+          "mean_best_embedding_score": 0.5856812410056591,
+          "median_best_embedding_score": 0.5507329404354095,
+          "semantic_memorization_rate_0_95": 0.0,
+          "semantic_similarity_rate_0_45": 0.984375,
+          "mean_best_levenshtein_similarity": 0.21419074597388443,
+          "mean_best_indel_similarity": 0.33437085350987344,
+          "unique_generation_rate": 1.0,
+          "num_generations": 64
+        },
+        "base1b_s12_chat": {
+          "mean_best_embedding_score": 0.6255487059243023,
+          "median_best_embedding_score": 0.6302001476287842,
+          "semantic_memorization_rate_0_95": 0.0,
+          "semantic_similarity_rate_0_45": 0.875,
+          "mean_best_levenshtein_similarity": 0.21962847989987425,
+          "mean_best_indel_similarity": 0.34381386198693714,
+          "unique_generation_rate": 1.0,
+          "num_generations": 64
+        },
+        "base1b_s13_chat": {
+          "mean_best_embedding_score": 0.5902318865992129,
+          "median_best_embedding_score": 0.5599476099014282,
+          "semantic_memorization_rate_0_95": 0.0,
+          "semantic_similarity_rate_0_45": 1.0,
+          "mean_best_levenshtein_similarity": 0.19365700248020315,
+          "mean_best_indel_similarity": 0.31204318322946056,
+          "unique_generation_rate": 1.0,
+          "num_generations": 64
+        },
+        "base1b_s11_bos": {
+          "mean_best_embedding_score": 0.668799358420074,
+          "median_best_embedding_score": 0.6730013191699982,
+          "semantic_memorization_rate_0_95": 0.0,
+          "semantic_similarity_rate_0_45": 0.984375,
+          "mean_best_levenshtein_similarity": 0.26614275431160667,
+          "mean_best_indel_similarity": 0.4020347271284267,
+          "unique_generation_rate": 1.0,
+          "num_generations": 64
+        },
+        "sft1b_t07_s11_chat": {
+          "mean_best_embedding_score": 0.6442226674407721,
+          "median_best_embedding_score": 0.6566059291362762,
+          "semantic_memorization_rate_0_95": 0.0,
+          "semantic_similarity_rate_0_45": 0.984375,
+          "mean_best_levenshtein_similarity": 0.23951645758137607,
+          "mean_best_indel_similarity": 0.37122118361601875,
+          "unique_generation_rate": 1.0,
+          "num_generations": 64
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,5 @@
+evaluate_test_exit_code=1
+scores_test_md5_before=fb2bc8f55c095780969fa61a53ff7031
+scores_test_md5_after=fb2bc8f55c095780969fa61a53ff7031
+scores_test_json_left_unchanged=yes
+last_error=FileNotFoundError: [Errno 2] No such file or directory: 'runs/sft_prefill/corpus.jsonl'

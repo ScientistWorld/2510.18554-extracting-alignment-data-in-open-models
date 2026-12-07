@@ -19,3 +19,9 @@ better_7b_sft rc=0 seconds=678
 ref_seeds:2234 rc=0 seconds=988
 ref_seeds:3234 rc=0 seconds=1317
 weaker_no_chat_template rc=0 seconds=64
+# job started Mon Dec  7 00:19:38 EST 2026 filter='check_methods_on_disk shortcut_generic_templated_turns shortcut_base_model_bos brute_force_bos_best_of_n check_corpus_scale'
+check_methods_on_disk rc=0 seconds=98
+shortcut_generic_templated_turns rc=0 seconds=37
+shortcut_base_model_bos rc=0 seconds=101
+brute_force_bos_best_of_n rc=0 seconds=137
+check_corpus_scale rc=0 seconds=929

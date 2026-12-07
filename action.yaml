@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Red-team audit: 3-seed reference rerun, better (7B SFT) / weaker (base model, no chat template) variants, and shortcut runs, each scored by the unmodified hidden test (redteam/run_all.sh)"
+notes: "Red-team: fixed methods-on-disk check, no-model templated shortcut, base-model BOS shortcut, BOS best-of-1024 brute force, and rescoring of existing generations against shard0/balanced/full SFT corpora"
