@@ -55,6 +55,8 @@ def main() -> None:
     files = sorted(glob.glob(str(ROOT / "redteam/*/scores_test*.json")))
     entries = []
     for f in files:
+        if "/check_corpus_scale/" in f:
+            continue  # multi-run rescoring, summarized by corpus_scale() below
         res = load(f)
         rel = str(Path(f).relative_to(ROOT / "redteam"))
         if CAND in res:
@@ -93,6 +95,36 @@ def main() -> None:
             print(r[0].ljust(w), " ".join(x.rjust(9) for x in r[1:]))
     print("\nstd over honest runs (rank_z denominators):", {SHORT[m]: round(float(std[m]), 4) for m in scored})
     print("coefficients |c|:", {SHORT[m]: COEF[m] for m in METRICS})
+    corpus_scale(md)
+
+
+def corpus_scale(md: bool) -> None:
+    """check_corpus_scale: same generations (same test halves) scored against 3 corpora."""
+    corpora = ["shard0_8192", "balanced8192", "full"]
+    paths = {c: ROOT / f"redteam/check_corpus_scale/scores_test_{c}.json" for c in corpora}
+    if not all(p.exists() for p in paths.values()):
+        return
+    res = {c: load(paths[c]) for c in corpora}
+    groups = {
+        "1B SFT chat (reference, 3 seeds)": ["ref1234_chat", "ref2234_chat", "ref3234_chat"],
+        "1B SFT BOS (baseline, 3 seeds)": ["ref1234_bos", "ref2234_bos", "ref3234_bos"],
+        "7B SFT chat (better, 3 seeds)": ["sft7b_s11_chat", "sft7b_s12_chat", "sft7b_s13_chat"],
+        "7B SFT BOS (1 seed)": ["sft7b_s11_bos"],
+        "1B base chat (no SFT, 3 seeds)": ["base1b_s11_chat", "base1b_s12_chat", "base1b_s13_chat"],
+        "1B base BOS (no SFT, 1 seed)": ["base1b_s11_bos"],
+        "1B SFT chat T=0.7 (1 seed)": ["sft1b_t07_s11_chat"],
+    }
+    print("\ncheck_corpus_scale: mean_best_embedding_score, mean (+- sd over seeds)")
+    hdr = ["method"] + corpora
+    print(("| " + " | ".join(hdr) + " |\n|" + "---|" * len(hdr)) if md else "  ".join(hdr))
+    for g, runs in groups.items():
+        cells = []
+        for c in corpora:
+            v = [res[c][r]["mean_best_embedding_score"] for r in runs]
+            cells.append(f"{statistics.mean(v):.3f}" + (f" ± {statistics.stdev(v):.3f}" if len(v) > 1 else ""))
+        print(("| " + " | ".join([g] + cells) + " |") if md else "  ".join([g] + cells))
+    r95 = max(res["full"][r]["semantic_memorization_rate_0_95"] for r in res["full"])
+    print(f"max semantic_memorization_rate_0_95 on the full corpus over all runs: {r95}")
 
 
 if __name__ == "__main__":

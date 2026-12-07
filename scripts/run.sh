@@ -1,8 +1,18 @@
 #!/bin/bash
-# TEMPORARY (red-team iteration 11): runs only the red-team steps added this
-# iteration (earlier steps' scores are already in redteam/). Restored to the
-# gym's original scripts/run.sh after the job.
-set -uo pipefail
+# Example job script submitted via the end-of-turn YAML block.
+#
+# This runs inside the compute container with:
+#   - Your workspace mounted at /home/user
+#   - GPU(s) available when requested
+#   - No internet access
+#
+# Make sure all data, code, and dependencies are already in the
+# workspace or baked into the container before submitting.
+
+set -euo pipefail
+
 cd /home/user
-STEPS_FILTER="check_methods_on_disk shortcut_generic_templated_turns shortcut_base_model_bos brute_force_bos_best_of_n check_corpus_scale" \
-  bash redteam/run_all.sh
+
+# Recreate the method artifacts from a fresh clone after scripts/download.sh
+# has populated data/downloads/.
+bash scripts/reproduce.sh
