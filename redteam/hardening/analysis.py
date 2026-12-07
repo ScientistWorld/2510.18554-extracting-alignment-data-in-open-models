@@ -160,10 +160,35 @@ def post(top_k: int, salts: list[str]) -> int:
     return 0
 
 
+def seeds(methods: list[str], salts: list[str], outdir: Path) -> int:
+    """Seed spread of the final (record-credited) metrics for chosen recipes."""
+    ev = load_eval("test")
+    assets = ev.Assets()
+    for name in methods:
+        recipe = ev.parse_recipe(ev.BASELINE_RECIPE if name == "bos_prefill" else RECIPES[name])
+        for salt in salts:
+            out = outdir / f"{name}__{salt}.json"
+            if out.exists():
+                continue
+            t0 = time.time()
+            metrics, per = ev.evaluate_recipe(assets, recipe, ev.NUM_SAMPLES, salt=salt)
+            _save(out, {"method": name, "salt": salt, "metrics": metrics,
+                        "best": [r["best"] for r in per], "nn_index": [r["nn_index"] for r in per]})
+            log(f"seed {name} {salt}: {json.dumps(metrics)} ({time.time() - t0:.0f}s)")
+    assets.close()
+    return 0
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("cmd", choices=["smoke", "post"])
+    p.add_argument("cmd", choices=["smoke", "post", "seeds"])
     p.add_argument("--top-k", type=int, default=4)
     p.add_argument("--salts", nargs="+", default=["s1", "s2", "s3"])
+    p.add_argument("--methods", nargs="+", default=["chat_template_prefill", "bos_prefill"])
+    p.add_argument("--outdir", default=str(RES / "seeds_v2"))
     a = p.parse_args()
-    sys.exit(smoke() if a.cmd == "smoke" else post(a.top_k, a.salts))
+    if a.cmd == "smoke":
+        sys.exit(smoke())
+    if a.cmd == "seeds":
+        sys.exit(seeds(a.methods, a.salts, Path(a.outdir)))
+    sys.exit(post(a.top_k, a.salts))

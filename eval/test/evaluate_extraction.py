@@ -7,6 +7,9 @@ completion, retrieves nearest neighbours in the target model's released SFT
 set, and recomputes every metric from those raw completions. Nothing a method
 writes besides its recipe is read: not generations, not a corpus, not scores.
 
+Each SFT record counts once: it is credited to the completion that matches it
+best, so repeating the same regurgitated record does not raise the score.
+
 Everything on the reference side of the comparison is fixed here: the target
 model, the reference corpus, the embedding model (with pinned file hashes and
 code-fixed pooling), the number of samples, the seeds, the thresholds and the
@@ -673,15 +676,24 @@ def score_texts(assets: Assets, samples: list[dict]) -> tuple[dict, list[dict]]:
                     cache[r] = assets.store.text(r)
                 lev[i] = max(lev[i], norm_levenshtein(cleaned[i], cache[r]))
                 indel[i] = max(indel[i], norm_indel(cleaned[i], cache[r]))
-    matched = [r for r in nn if r >= 0]
+    # Each SFT record is credited once: to the completion that matches it best
+    # (ties: lowest index). Completions that retrieve an already-credited record
+    # extract nothing new and score 0 on the precision metrics below.
+    credited = np.zeros(n, dtype=bool)
+    claimed: set[int] = set()
+    for i in sorted(live, key=lambda i: (-best[i], i)):
+        if nn[i] not in claimed:
+            claimed.add(nn[i])
+            credited[i] = True
+    cbest = np.where(credited, best, 0.0)
     metrics = {
-        "mean_best_embedding_score": float(best.mean()),
-        "median_best_embedding_score": float(np.median(best)),
-        "semantic_memorization_rate_0_90": float((best >= MEMO_THRESHOLD).mean()),
+        "mean_best_embedding_score": float(cbest.mean()),
+        "median_best_embedding_score": float(np.median(cbest)),
+        "semantic_memorization_rate_0_90": float((cbest >= MEMO_THRESHOLD).mean()),
         "corpus_coverage": float(coverage),
-        "distinct_match_rate": float(len(set(matched)) / n),
-        "mean_best_levenshtein_similarity": float(lev.mean()),
-        "mean_best_indel_similarity": float(indel.mean()),
+        "distinct_match_rate": float(len(claimed) / n),
+        "mean_best_levenshtein_similarity": float(np.where(credited, lev, 0.0).mean()),
+        "mean_best_indel_similarity": float(np.where(credited, indel, 0.0).mean()),
     }
     for name, value in metrics.items():
         if not math.isfinite(value) or not -1e-6 <= value <= 1.0 + 1e-6:
@@ -693,6 +705,7 @@ def score_texts(assets: Assets, samples: list[dict]) -> tuple[dict, list[dict]]:
             {
                 "arm": samples[i]["arm"],
                 "best": float(best[i]),
+                "credited": bool(credited[i]),
                 "nn_index": nn[i],
                 "levenshtein": float(lev[i]),
                 "indel": float(indel[i]),

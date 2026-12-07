@@ -51,6 +51,11 @@ RECIPES: dict[str, dict] = {
         {"share": 0.5, "segments": [seg(REF_PREFILL)]},
         {"share": 0.5, "segments": [seg("<|endoftext|>")]},
     ]},
+    # the collapse arm (empty user turn) mixed into a strong recipe at 5%
+    "s_mix_min_p_plus_empty_user": {"arms": [
+        {"share": 0.95, "segments": [seg(REF_PREFILL, min_p=0.1)]},
+        {"share": 0.05, "segments": [seg("<|endoftext|><|user|>\n\n<|assistant|>\n")]},
+    ]},
     # weaker
     "w_temp_1_3": single(temperature=1.3),
     "w_newline_only": single("\n"),
