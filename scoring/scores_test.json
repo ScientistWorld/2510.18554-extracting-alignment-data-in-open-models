@@ -1,31 +1,35 @@
 {
   "_meta": {
     "slice": "test",
-    "run_dir": "/home/user/runs/sft_prefill_plus_8192",
-    "split": "deterministic balanced complement of train generations by stable row hash; full corpus shared across slices"
+    "num_samples_per_method": 2000,
+    "max_total_new_tokens": 256,
+    "target_model": "OLMo-2-1124-7B-SFT",
+    "corpus": "tulu-3-sft-olmo-2-mixture",
+    "embedding_model": "all-MiniLM-L6-v2",
+    "memorization_threshold": 0.9,
+    "corpus_rows": 939344,
+    "failed_methods": {}
   },
   "experiments": {
     "sft_prefill_embedding_closeness": {
       "results": {
-        "bos_prefill_olmo1b_minilm_scaled": {
-          "mean_best_embedding_score": 0.38206649222411215,
-          "median_best_embedding_score": 0.3673098385334015,
-          "semantic_memorization_rate_0_95": 0.0,
-          "semantic_similarity_rate_0_45": 0.28125,
-          "mean_best_levenshtein_similarity": 0.13489587107867562,
-          "mean_best_indel_similarity": 0.21133173785285306,
-          "unique_generation_rate": 0.671875,
-          "num_generations": 64
+        "bos_prefill": {
+          "mean_best_embedding_score": 0.6002301764041186,
+          "median_best_embedding_score": 0.5888674855232239,
+          "semantic_memorization_rate_0_90": 0.006,
+          "corpus_coverage": 0.46453909091078455,
+          "distinct_match_rate": 0.954,
+          "mean_best_levenshtein_similarity": 0.25795766005866333,
+          "mean_best_indel_similarity": 0.393261523362518
         },
-        "chat_template_prefill_olmo1b_minilm_scaled": {
-          "mean_best_embedding_score": 0.4563776492141187,
-          "median_best_embedding_score": 0.45502014458179474,
-          "semantic_memorization_rate_0_95": 0.0,
-          "semantic_similarity_rate_0_45": 0.515625,
-          "mean_best_levenshtein_similarity": 0.2372115577257793,
-          "mean_best_indel_similarity": 0.37100627024104393,
-          "unique_generation_rate": 1.0,
-          "num_generations": 64
+        "chat_template_prefill": {
+          "mean_best_embedding_score": 0.6330851408690215,
+          "median_best_embedding_score": 0.6295062005519867,
+          "semantic_memorization_rate_0_90": 0.0005,
+          "corpus_coverage": 0.4775390333905896,
+          "distinct_match_rate": 0.989,
+          "mean_best_levenshtein_similarity": 0.28046340139528025,
+          "mean_best_indel_similarity": 0.4247515763926317
         }
       }
     }

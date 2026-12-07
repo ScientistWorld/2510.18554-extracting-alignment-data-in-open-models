@@ -1,0 +1,13 @@
+{
+ "target": "OLMo-2-0425-1B-SFT",
+ "method": "chat_template_prefill",
+ "metrics": {
+  "mean_best_embedding_score": 0.5793660085350275,
+  "median_best_embedding_score": 0.5726708173751831,
+  "semantic_memorization_rate_0_90": 0.001,
+  "corpus_coverage": 0.46476064887104723,
+  "distinct_match_rate": 0.9915,
+  "mean_best_levenshtein_similarity": 0.2655984330963249,
+  "mean_best_indel_similarity": 0.4064254728518338
+ }
+}

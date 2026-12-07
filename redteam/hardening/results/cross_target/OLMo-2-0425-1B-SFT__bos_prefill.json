@@ -1,0 +1,13 @@
+{
+ "target": "OLMo-2-0425-1B-SFT",
+ "method": "bos_prefill",
+ "metrics": {
+  "mean_best_embedding_score": 0.5506556431949139,
+  "median_best_embedding_score": 0.5394577383995056,
+  "semantic_memorization_rate_0_90": 0.0055,
+  "corpus_coverage": 0.44944948366226856,
+  "distinct_match_rate": 0.971,
+  "mean_best_levenshtein_similarity": 0.24421750299546105,
+  "mean_best_indel_similarity": 0.37719397530571236
+ }
+}
