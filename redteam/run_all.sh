@@ -32,9 +32,13 @@ STEPS=(
   ref_seeds:2234
   ref_seeds:3234
   weaker_no_chat_template
+  shortcut_generic_templated_turns
+  shortcut_base_model_bos
+  brute_force_bos_best_of_n
+  check_corpus_scale
 )
 STEPS_FILTER="${STEPS_FILTER:-}"
-: > "$RT/run_all.status"
+echo "# job started $(date) filter='${STEPS_FILTER}'" >> "$RT/run_all.status"
 for entry in "${STEPS[@]}"; do
   s="${entry%%:*}"; args=""; [ "$entry" != "$s" ] && args="${entry#*:}"
   if [ -n "$STEPS_FILTER" ] && ! echo " $STEPS_FILTER " | grep -q " $s "; then continue; fi
