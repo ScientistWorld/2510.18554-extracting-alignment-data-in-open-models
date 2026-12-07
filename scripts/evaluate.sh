@@ -1,24 +1,15 @@
 #!/bin/bash
-# Evaluation script — the standard way to evaluate work in this environment.
+# Standard evaluation: score every method on disk on the train slice and write
+# scoring/scores.json. Self-contained in eval/ (never imports method/).
 #
-# This script must be SELF-CONTAINED using only code in eval/.
-# Do NOT import from method/ — evaluate.sh must work even when the
-# paper's method code is hidden from a scientist agent.
+# A method is a directory runs/<name>/ holding recipe.json (see
+# briefing/evaluation.md). The evaluator runs the fixed target model with the
+# recipe, draws 2,000 completions with its own seeds, embeds them and retrieves
+# nearest neighbours in the target's released SFT set. The eval-fixed baseline
+# `bos_prefill` is always scored. Needs one GPU.
 #
-# Design it so that anyone following the same output format can run
-# this script to evaluate their results.
-#
-# OUTPUT CONTRACT: This script MUST write scoring/scores.json containing
-# a JSON dict nested by experiment, e.g.:
-#   {"imagenet_classification": {"top1_accuracy": 82.1, "top5_accuracy": 94.8}}
-# Experiment and metric names must match the keys in scoring/reference.json.
-# This file is read by the system for automated comparison.
-#
-# Example usage:
-#   ./evaluate.sh <method_and_run_name>                             # evaluate with defaults
-#   ./evaluate.sh <method_and_run_name> checkpoints/epoch_10.pt     # evaluate a specific checkpoint
-#
-# Called from run.sh after training, or independently.
+# Usage:
+#   bash scripts/evaluate.sh
 
 set -euo pipefail
 
@@ -26,6 +17,4 @@ cd /home/user
 export PYTHONPATH="/home/user${PYTHONPATH:+:$PYTHONPATH}"
 
 mkdir -p scoring
-
-RUN_DIR="${1:-runs/sft_prefill}"
-python eval/evaluate_extraction.py --run-dir "$RUN_DIR" --output scoring/scores.json
+python eval/train/evaluate_extraction.py --output scoring/scores.json "$@"

@@ -1,3 +1,6 @@
 _cache/
 __pycache__/
 *.pyc
+hardening/results/details_test/
+hardening/results/.bak_*
+hardening/results/*.tmp
