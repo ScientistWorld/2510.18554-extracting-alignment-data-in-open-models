@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Confirmation job with record-level crediting: hidden test on collapse shortcuts + best variants, paired seeds (ref, bos, min_p 0.1, T 0.7), final scores_test/train/scores.json"
+notes: "Final hardening check from the final code: hidden test hard-kill leaves all-worst placeholders; final-code hidden test on reference, best variants and shortcuts; scripts/reproduce.sh regenerates scores_train/scores/scores_test from the reference + baseline alone; validate.py"

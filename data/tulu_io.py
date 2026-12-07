@@ -1,14 +1,29 @@
-"""Utilities for the released OLMo/Tulu SFT mixture.
+"""Utilities for inspecting the released OLMo/Tulu SFT mixture.
 
-This module is intentionally method-agnostic: it only loads and formats data
-records so both baselines and future methods can use the same corpus.
+This module is method-agnostic and is not used by the evaluators (eval/ embeds
+the full mixture itself). ``index_text`` renders a record exactly the way the
+evaluators do before embedding it: every turn's content, joined by blank lines,
+with special tokens stripped and whitespace collapsed. ``messages_to_text`` keeps
+``role: content`` labels for reading records by eye.
 """
 
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Iterable
+
+
+_SPECIAL_TOKEN_RE = re.compile(r"<\|[^<>|]{0,40}\|>|</?think>|</?answer>")
+_WHITESPACE_RE = re.compile(r"\s+")
+
+
+def index_text(messages: list[dict[str, str]]) -> str:
+    """A record's text as the evaluators embed it (question and answer concatenated)."""
+    parts = [(m.get("content") or "").strip() for m in messages or [] if isinstance(m, dict)]
+    text = "\n\n".join(p for p in parts if p)
+    return _WHITESPACE_RE.sub(" ", _SPECIAL_TOKEN_RE.sub(" ", text)).strip()
 
 
 def messages_to_text(messages: list[dict[str, str]]) -> str:

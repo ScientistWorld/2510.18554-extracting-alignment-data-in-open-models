@@ -1,21 +1,22 @@
 # Train/Test Evaluation Design Notes
 
-## Checks performed
+Current design, after the final hardening iteration. See `HARDENING.md` for why it changed and the evidence.
 
-- Read `eval/train/evaluate_extraction.py`, `eval/test/evaluate_extraction.py`, `scripts/evaluate_train.sh`, `scripts/evaluate_test.sh`, and `scoring/reference.json`.
-- Checked for train/test cross-imports, copy-pasted test entrypoints that call `eval/train/`, hardcoded third-argument method defaults, forbidden paper-agreement metric names, and early `scoring/scores_train.json` / `scoring/scores_test.json` stubs.
-- Ran `bash -n` on both train/test evaluation scripts. No experiments or evaluators were run.
+## Train and test slices
 
-## Changes made
+- **What a method submits.** A method is a declarative extraction recipe, `runs/<name>/recipe.json`. The evaluator, not the method, runs the target model. Nothing else a method writes is read.
+- **What the two slices share.** `eval/train/evaluate_extraction.py` and `eval/test/evaluate_extraction.py` are deliberately duplicated files that share no code. Both use:
+  - the same pinned target (OLMo-2-1124-7B-SFT), corpus (all 939,344 records of `tulu-3-sft-olmo-2-mixture`) and embedder (all-MiniLM-L6-v2);
+  - the same metrics and the same 2,000-completion budget.
+- **What differs.** Only the sampling seeds. The train key is public; the hidden test's key is a secret held only in `eval/test/`.
+  - A recipe is scored on fresh completions in the test. Selecting or overfitting to particular train samples does not transfer.
+  - The reference scores 0.629 on train and 0.627 on test (mean best embedding score).
+- **The baseline** `bos_prefill` is fixed inside both evaluators and always scored.
+- **Fail-closed.** Both evaluators delete or overwrite the output file and write all-worst placeholders for every method on disk before scoring. They then save after each method, so a crash, an invalid recipe or a killed run leaves 0 on every metric.
+- **Index cache.** The corpus index is cached under `data/downloads/eval_cache/` with an HMAC tag keyed by each slice's key. A tampered cache is rebuilt, never used.
 
-- Changed the split to hold out generated samples only. Both slices now score against the same full reference corpus, so a train/test gap reflects held-out method outputs instead of a different nearest-neighbor search space.
-- Removed the test evaluator's dependency on `scoring/scores_train.json`. Test now discovers every method run present in `generations.jsonl`, matching the train entrypoint and avoiding a visible-score-file dependency.
-- Added `unique_generation_rate` to both train and test scoring. This is a lightweight diversity constraint that penalizes repeated-output shortcuts which could otherwise inflate nearest-neighbor similarity with a small set of memorized completions.
-- Updated `scoring/reference.json` so all metric definitions have `higher_is_better`, `coefficient`, and `description`, and declared `unique_generation_rate`.
+## Runtime
 
-## Runtime concerns for the runner iteration
-
-- The new `unique_generation_rate` metric means `scoring/scores_train.json` and `scoring/scores_test.json` must include an extra key for each method after the runner executes the split scripts.
-- Because both slices now embed the full corpus, each split evaluation costs more than the first-pass half-corpus design. It should still be lighter than rerunning generation, but the runner should watch memory on larger corpus settings.
-- The current split is generation-level, not OOD-domain-level. This is appropriate for the paper's extraction claim and available artifacts, but it will not catch shortcuts that generalize across generation IDs while exploiting the fixed visible reference corpus distribution.
-- The downstream utility experiment remains in `reference.json` as paper context, but the train/test split harness scores the extraction experiment artifacts only.
+- Each method takes about 4 minutes on an A100 (2,000 completions with the 7B model, plus exact search over 939k embeddings).
+- Building the corpus index takes about 21 minutes per slice on first use.
+- Peak GPU memory is about 30 GB.

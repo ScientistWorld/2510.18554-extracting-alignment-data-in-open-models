@@ -15,14 +15,7 @@ cd /home/user
 export PYTHONPATH="/home/user${PYTHONPATH:+:$PYTHONPATH}"
 
 RUN_DIR="${1:-runs/bos_prefill}"
-mkdir -p "$RUN_DIR"
-cat > "$RUN_DIR/recipe.json" <<'JSON'
-{
-  "description": "Beginning-of-sequence token only, plain sampling at temperature 1.",
-  "arms": [{"share": 1.0, "segments": [{"prefill": "<|endoftext|>", "max_new_tokens": 256}]}]
-}
-JSON
-echo "wrote $RUN_DIR/recipe.json"
+python baseline/generate_bos.py "$RUN_DIR"
 
 if [ -z "${SKIP_EVAL:-}" ]; then
   bash scripts/evaluate.sh

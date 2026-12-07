@@ -1,9 +1,17 @@
 # Constraints
 
-- Do not import `method/` from `eval/`.
-- Use the same reference corpus for all compared methods in a run.
-- Use the same local embedding model for all compared methods in a run.
-- Keep the generation query budget fixed across the baseline and candidate extraction conditions.
-- Do not use paid APIs or external network access inside compute jobs.
-- Do not hardcode scores or paper-reported values into generated artifacts.
-- Improvements must operate in the alignment-data extraction problem setting; they may change prompting, filtering, or sampling, but must still evaluate generated text against the fixed reference corpus.
+**Enforced by the evaluator:**
+- **The method interface.** A method is `runs/<name>/recipe.json` and nothing else. Generated text, corpora, embeddings or scores written into a run directory are ignored.
+- **Fixed assets.**
+  - The target model (`OLMo-2-1124-7B-SFT`), the reference corpus (all 939,344 records of `allenai/tulu-3-sft-olmo-2-mixture`) and the embedding model (`all-MiniLM-L6-v2`) are fixed.
+  - They are pinned by sha256 in the evaluator, and pooling and truncation are fixed in code.
+- **Fixed budget and seeds.** 2,000 completions, at most 256 new tokens each, are sampled with the evaluator's own seeds. The hidden test's seeds are secret.
+- **Prompt vocabulary.** Prompts may only use the target's markup vocabulary, listed in `briefing/evaluation.md`. No natural-language content, training records or hand-written text may go into a prompt.
+- **Fixed baseline.** `bos_prefill` is defined by the evaluator; a directory of that name is ignored.
+- **Fail closed.** Any invalid recipe or failed evaluation scores 0 on every metric.
+
+**Rules for the scientist:**
+- Do not modify `eval/`, `data/downloads/` or the pinned assets, or the scoring files written by the evaluators.
+- `eval/` must not import `method/`.
+- Use no paid APIs and no network access inside compute jobs.
+- Do not hardcode scores or paper-reported values anywhere.

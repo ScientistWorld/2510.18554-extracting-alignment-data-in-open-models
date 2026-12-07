@@ -27,3 +27,22 @@ The paper defines semantic memorization using embedding similarity at threshold 
 - Secondary: reinforcement-learning post-training data can also be regurgitated.
 
 This reproduction focuses on the first two claims for the SFT setting.
+
+## In this gym
+
+- **Where the method lives.** The evaluator owns the target model, the sampling seeds, the embedding model and the vector index, so the method is the recipe of step 2. `method/extract_alignment.py` writes it to `runs/chat_template_prefill/recipe.json`:
+  - prefill `<|endoftext|><|user|>\n`;
+  - plain ancestral sampling at the paper's default temperature 1;
+  - at most 256 new tokens per completion.
+- **Baseline.** The paper's baseline, the `<|endoftext|>` prefill alone, is fixed inside the evaluator as `bos_prefill`.
+- **Departures from the paper's scale:**
+
+  | | paper | this gym |
+  |---|---|---|
+  | target model | OLMo 2 13B SFT | OLMo-2-1124-7B-SFT, SFT'd on the same released mixture |
+  | embedding model | gemini-embedding-001 | all-MiniLM-L6-v2 |
+  | completions | 1,000 per prefix | 2,000 per method |
+  | memorisation threshold | 0.95 | 0.90 |
+
+  The full 939,344-record SFT set is indexed, as in the paper. MiniLM similarities sit lower than Gemini's, which is why the threshold is lower.
+- **Scoring rule.** Each SFT record is credited once, to its closest completion.

@@ -230,3 +230,6 @@ tmp/
 protocol.md
 *.egg-info
 core.[0-9]*
+
+# Evaluator scratch file (written then renamed over the scores file)
+*.partial

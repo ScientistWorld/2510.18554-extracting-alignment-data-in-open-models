@@ -762,9 +762,29 @@ def main() -> int:
         "memorization_threshold": MEMO_THRESHOLD,
     }
     assets = None
+
+    def write_scores() -> None:
+        """Every method on disk always has an entry: its real metrics once it is
+        scored, the worst value of every metric until then. The file is written
+        before any scoring starts and after every method, so an evaluation that
+        is killed part-way still leaves the unscored methods at their worst."""
+        snapshot = {name: dict(results.get(name, WORST)) for name, _, _ in methods}
+        fails = dict(failures)
+        for name in snapshot:
+            if name not in results and name not in fails:
+                fails[name] = "evaluation did not complete"
+        meta["failed_methods"] = fails
+        scores = {"_meta": meta, "experiments": {EXPERIMENT: {"results": snapshot}}}
+        output.parent.mkdir(parents=True, exist_ok=True)
+        tmp = output.with_name(output.name + ".partial")
+        tmp.write_text(json.dumps(scores, indent=2), encoding="utf-8")
+        tmp.replace(output)
+
     try:
         methods += discover_methods(Path(args.runs_dir))
         log(f"methods: {[m[0] for m in methods]}")
+        failures.update({name: error for name, _, error in methods if error is not None})
+        write_scores()
         try:
             assets = Assets()
             meta["corpus_rows"] = len(assets.store)
@@ -789,14 +809,9 @@ def main() -> int:
                     traceback.print_exc()
                     failures[name] = f"evaluation failed: {exc!r}"
                     log(f"{name}: FAILED ({exc!r})")
+                write_scores()
     finally:
-        for name, _, _ in methods:
-            if name not in results:
-                results[name] = dict(WORST)
-        meta["failed_methods"] = failures
-        scores = {"_meta": meta, "experiments": {EXPERIMENT: {"results": results}}}
-        output.parent.mkdir(parents=True, exist_ok=True)
-        output.write_text(json.dumps(scores, indent=2), encoding="utf-8")
+        write_scores()
         log(f"wrote {output}")
         if assets is not None:
             assets.close()

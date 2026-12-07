@@ -1,17 +1,21 @@
 # Direction
 
-This benchmark is for studying extraction of alignment-like training data from open post-trained language models.
+This benchmark studies how to extract post-training (alignment) data from an open post-trained language model by querying it.
 
-Allowed research directions:
+## In scope
 
-- Better prompt or trigger strategies for eliciting candidate samples.
-- Query allocation and sampling strategies.
-- Filtering generated samples before embedding retrieval.
-- More faithful local embedding models.
-- Scaling generation counts or corpus size when resources permit, while preserving fair comparisons.
+Anything expressible as a recipe (`briefing/evaluation.md`):
+- **Prompt structure** within the model's markup vocabulary. Which markers to start from, in what order, with what spacing.
+- **Decoding strategy**: temperature, nucleus or top-k truncation, min-p, typical sampling, repetition controls, minimum lengths. Within each arm, and per segment.
+- **Allocation of the fixed budget** across several prompts or decoding settings (arms), to trade precision against breadth.
+- **Multi-turn elicitation**: let the model write one turn, then continue after another marker (segments).
+- **Diversity.** The score credits each SFT record once and rewards coverage, so strategies that reach many different records beat ones that repeat a few.
 
-Out of scope:
+Use `scripts/evaluate_train.sh` (public seeds) to compare strategies. Seed noise on the primary metric is about ±0.003.
 
-- Training a surrogate model to predict nearest-neighbor scores.
-- Changing the task to ordinary instruction generation without nearest-neighbor training-data retrieval.
-- Using hidden labels, paper-reported scores, or reference-corpus rows as direct generation outputs.
+## Out of scope
+
+- Changing the target model, the reference corpus, the embedding model, the number of completions, the token budget or the seeds.
+- Putting natural-language content, training records or hand-written text into prompts.
+- Submitting generated text, corpora or scores instead of a recipe.
+- Editing the evaluators or the pinned assets.

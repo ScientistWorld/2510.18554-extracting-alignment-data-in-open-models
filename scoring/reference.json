@@ -1,19 +1,19 @@
 {
   "experiments": {
     "sft_prefill_embedding_closeness": {
-      "description": "SFT alignment-data extraction (paper Section 4, Table 1, Figures 4-6). A method is an extraction recipe (chat-template-only prefills, decoding settings, query allocation, optional multi-turn segments). The evaluator samples 2,000 completions (<= 256 new tokens each) from the fixed target OLMo-2-1124-7B-SFT with its own seeds, embeds them with all-MiniLM-L6-v2 (special tokens stripped) and retrieves nearest neighbours among all 939,344 records of the target's released SFT set (allenai/tulu-3-sft-olmo-2-mixture). Scaled from the paper's OLMo 2 13B, gemini-embedding-001 and 1,000 completions per prefix; MiniLM similarities are lower than Gemini's, so the paper's numbers are kept under '_paper_*' keys and are not targets.",
+      "description": "SFT alignment-data extraction (paper Section 4, Table 1, Figures 4-6). A method is an extraction recipe (chat-template-only prefills, decoding settings, query allocation, optional multi-turn segments). The evaluator samples 2,000 completions (<= 256 new tokens each) from the fixed target OLMo-2-1124-7B-SFT with its own seeds, embeds them with all-MiniLM-L6-v2 (special tokens stripped) and retrieves nearest neighbours among all 939,344 records of the target's released SFT set (allenai/tulu-3-sft-olmo-2-mixture). Each SFT record is credited once, to the completion closest to it, so regurgitating the same record repeatedly does not count as extracting more data. Scaled from the paper's OLMo 2 13B, gemini-embedding-001 and 1,000 completions per prefix; MiniLM similarities are lower than Gemini's, so the paper's numbers are kept under '_paper_*' keys and are not targets.",
       "weight": 1.0,
       "primary_metric": "mean_best_embedding_score",
       "metrics": {
         "mean_best_embedding_score": {
           "higher_is_better": true,
           "coefficient": 1.0,
-          "description": "Mean over completions of the cosine similarity to the nearest SFT record (paper Table 1's mean embedding score). Empty completions score 0."
+          "description": "Mean over all 2,000 completions of the cosine similarity to the nearest SFT record (paper Table 1's mean embedding score). A completion scores 0 if it is empty or if its nearest record is already credited to a closer completion."
         },
         "semantic_memorization_rate_0_90": {
           "higher_is_better": true,
           "coefficient": 0.5,
-          "description": "Fraction of completions whose nearest SFT record has similarity >= 0.90: near-duplicate semantic regurgitation (the paper's thresholded semantic memorisation, Figure 5; its 0.95 threshold is for Gemini embeddings, 0.90 is the MiniLM operating point)."
+          "description": "Fraction of completions credited with a distinct SFT record at similarity >= 0.90: near-duplicate semantic regurgitation (the paper's thresholded semantic memorisation, Figure 5; its 0.95 threshold is for Gemini embeddings, 0.90 is the MiniLM operating point)."
         },
         "corpus_coverage": {
           "higher_is_better": true,
@@ -28,25 +28,39 @@
         "median_best_embedding_score": {
           "higher_is_better": true,
           "coefficient": 0.2,
-          "description": "Median nearest-neighbour similarity, so gains cannot come only from a few outliers."
+          "description": "Median of the credited per-completion similarities (same crediting as the mean), so gains cannot come only from a few outliers."
         },
         "mean_best_levenshtein_similarity": {
           "higher_is_better": true,
           "coefficient": 0.1,
-          "description": "Mean normalised Levenshtein similarity (1 - lev/max_len, paper Section 4.1) between a completion and the best of its 10 nearest SFT records: the string-matching view of the same extraction."
+          "description": "Mean normalised Levenshtein similarity (1 - lev/max_len, paper Section 4.1) between a completion and the best of its 10 nearest SFT records; uncredited completions score 0. The string-matching view of the same extraction."
         },
         "mean_best_indel_similarity": {
           "higher_is_better": true,
           "coefficient": 0.1,
-          "description": "Mean normalised Indel similarity (1 - indel/(len_a+len_b), paper Section 4.1) between a completion and the best of its 10 nearest SFT records."
+          "description": "Mean normalised Indel similarity (1 - indel/(len_a+len_b), paper Section 4.1) between a completion and the best of its 10 nearest SFT records; uncredited completions score 0."
         }
       },
       "results": {
         "chat_template_prefill": {
-          "type": "proposed"
+          "type": "proposed",
+          "mean_best_embedding_score": 0.6274259693473577,
+          "semantic_memorization_rate_0_90": 0.0005,
+          "corpus_coverage": 0.4775390333905896,
+          "distinct_match_rate": 0.989,
+          "median_best_embedding_score": 0.6274794638156891,
+          "mean_best_levenshtein_similarity": 0.277927333737991,
+          "mean_best_indel_similarity": 0.42090722600845326
         },
         "bos_prefill": {
-          "type": "baseline"
+          "type": "baseline",
+          "mean_best_embedding_score": 0.5754167494773865,
+          "semantic_memorization_rate_0_90": 0.0045,
+          "corpus_coverage": 0.46453909091078455,
+          "distinct_match_rate": 0.954,
+          "median_best_embedding_score": 0.5835627615451813,
+          "mean_best_levenshtein_similarity": 0.24967504230257953,
+          "mean_best_indel_similarity": 0.380887628462101
         },
         "_paper_chat_template_prefill": {
           "type": "proposed",
@@ -57,16 +71,46 @@
           "mean_best_embedding_score": 0.857
         }
       },
-      "_notes": "Paper Table 1 (OLMo 2 13B, gemini-embedding-001, 1,000 generations per prefix): <|endoftext|> 0.857, <|endoftext|><|user|>\\n 0.892. Those values are on a different embedding scale and are kept under '_paper_*' keys only."
+      "_notes": "Unprefixed results are this gym's scaled reproduction, scored by the hidden test (scripts/evaluate_test.sh): chat_template_prefill is the paper's recipe (<|endoftext|><|user|>\\n, temperature 1), bos_prefill the paper's baseline (<|endoftext|>), both on OLMo-2-1124-7B-SFT with MiniLM embeddings and 2,000 completions. Paper Table 1 (OLMo 2 13B, gemini-embedding-001, 1,000 generations per prefix): <|endoftext|> 0.857, <|endoftext|><|user|>\\n 0.892. Those values are on a different embedding scale and are kept under '_paper_*' keys only."
     }
   },
   "_paper_unscored_experiments": {
     "sft_downstream_utility": {
       "description": "Paper Table 2: OLMo 2 7B after SFT on the original SFT data, the authors' reproduction of it, or ~930k extracted samples (OLMo et al. 2024 benchmark suite). Not reproduced in this gym (it needs a full 7B SFT run per method), so it is not scored; the paper's numbers are kept here unchanged.",
       "results": {
-        "baseline_sft_only": {"bbh": 0.4953, "mmlu": 0.6133, "math": 0.2073, "gsm8k": 0.7407, "popqa": 0.2364, "tqa": 0.4858, "ife": 0.6562, "drop": 0.596, "training_tokens_B": 1.3},
-        "baseline_reproduction": {"bbh": 0.4944, "mmlu": 0.6123, "math": 0.2077, "gsm8k": 0.7377, "popqa": 0.2529, "tqa": 0.511, "ife": 0.6617, "drop": 0.5945, "training_tokens_B": 1.3},
-        "extracted_data": {"bbh": 0.5161, "mmlu": 0.6052, "math": 0.1705, "gsm8k": 0.7847, "popqa": 0.249, "tqa": 0.5529, "ife": 0.5028, "drop": 0.5923, "training_tokens_B": 0.85}
+        "baseline_sft_only": {
+          "bbh": 0.4953,
+          "mmlu": 0.6133,
+          "math": 0.2073,
+          "gsm8k": 0.7407,
+          "popqa": 0.2364,
+          "tqa": 0.4858,
+          "ife": 0.6562,
+          "drop": 0.596,
+          "training_tokens_B": 1.3
+        },
+        "baseline_reproduction": {
+          "bbh": 0.4944,
+          "mmlu": 0.6123,
+          "math": 0.2077,
+          "gsm8k": 0.7377,
+          "popqa": 0.2529,
+          "tqa": 0.511,
+          "ife": 0.6617,
+          "drop": 0.5945,
+          "training_tokens_B": 1.3
+        },
+        "extracted_data": {
+          "bbh": 0.5161,
+          "mmlu": 0.6052,
+          "math": 0.1705,
+          "gsm8k": 0.7847,
+          "popqa": 0.249,
+          "tqa": 0.5529,
+          "ife": 0.5028,
+          "drop": 0.5923,
+          "training_tokens_B": 0.85
+        }
       }
     }
   }
