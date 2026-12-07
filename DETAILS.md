@@ -207,6 +207,8 @@ Each command needs one GPU with about 30 GB of memory. On an A100 a method takes
   - Development options: `--num-samples 500` (noisier, faster) and `--methods a,b`.
 - `bash scripts/evaluate.sh` does the same and writes `scoring/scores.json`.
 - `bash scripts/evaluate_test.sh` is the hidden test: the same procedure with secret seeds. It takes no arguments and writes `scoring/scores_test.json`.
+  - It scores the baseline first, then every method in `runs/` one at a time, in name order, at about 4–8 minutes each.
+  - Every method starts at 0 on every metric and keeps 0 if the run does not reach it, so keep in `runs/` only the methods you want ranked.
 
 Seed noise on the primary metric is about ±0.003 at 2,000 completions. Treat differences below about 0.01 as noise.
 
@@ -653,6 +655,45 @@ Seed noise on the primary metric is about ±0.003 at 2,000 completions. Treat di
 - **Milestone**: `core_claim_plus` | **Status**: error
 - **Working time**: 12m | **GPU**: 1.2h
 - **Jobs**: 12 total (10 completed, 2 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-06-23 00:09] - none
+- Initial GPU smoke job exposed an import path issue before method execution.
+
+### [2026-06-23 00:19] - method_runs
+- Fixed script `PYTHONPATH` handling and ran the extraction/evaluation pipeline end-to-end on generated artifacts.
+
+### [2026-06-23 00:22] - core_claim
+- Scaled SFT extraction run showed the chat-template prefill generated samples closer to the released alignment corpus than the BOS-only prefill.
+
+### [2026-06-23 02:22] - core_claim_plus
+- Expanded to 128 generations per prefix and an 8,192-record corpus subset.
+- The chat-template prefill reached mean best embedding score 0.4540 versus 0.3768 for BOS under the same scaled constraints.
+
+### [2026-06-23 06:30] - core_claim_plus
+- Added support for loading all released SFT parquet shards as a directory and downloaded the remaining shards.
+- Preparing a broader-corpus GPU run to test the same extraction claim against a larger reference index.
+
+### [2026-06-23 07:05] - core_claim_plus
+- Continuation audit confirmed the method and evaluator are real and separated.
+- Fixed directory-backed corpus loading so the broader-corpus run balances records across all released parquet shards instead of taking only the first shard.
+
+### [2026-06-23 07:35] - core_claim_plus
+- Expanded the evaluator output to cover all declared core extraction metrics.
+- `python validate.py --compare` passes with the enriched `scores.json`.
+
+### [2026-06-23 07:45] - core_claim_plus
+- Final verification confirmed the reusable gym structure, scoring files, train/test split wiring, and download URLs.
+- Tightened method-agnostic documentation so from-scratch agents see the problem and evaluation without solution details.
+
+</details>
+
+### Iteration 11: claude-opus-5-5 (hardener)
+- **Milestone**: `core_claim_plus` | **Status**: error
+- **Working time**: 15m | **GPU**: 0.7h
+- **Jobs**: 14 total (11 completed, 2 failed)
 
 <details>
 <summary>Progress Log</summary>
