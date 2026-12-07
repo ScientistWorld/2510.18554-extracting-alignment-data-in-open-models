@@ -1,0 +1,64 @@
+{
+  "_meta": {
+    "slice": "test",
+    "num_samples_per_method": 2000,
+    "max_total_new_tokens": 256,
+    "target_model": "OLMo-2-1124-7B-SFT",
+    "corpus": "tulu-3-sft-olmo-2-mixture",
+    "embedding_model": "all-MiniLM-L6-v2",
+    "memorization_threshold": 0.9,
+    "failed_methods": {},
+    "corpus_rows": 939344
+  },
+  "experiments": {
+    "sft_prefill_embedding_closeness": {
+      "results": {
+        "bos_prefill": {
+          "mean_best_embedding_score": 0.5754167494773865,
+          "median_best_embedding_score": 0.5835627615451813,
+          "semantic_memorization_rate_0_90": 0.0045,
+          "corpus_coverage": 0.46453909091078455,
+          "distinct_match_rate": 0.954,
+          "mean_best_levenshtein_similarity": 0.24967504230257953,
+          "mean_best_indel_similarity": 0.380887628462101
+        },
+        "p_free_start24_then_min_p_0_1": {
+          "mean_best_embedding_score": 0.6409134740829467,
+          "median_best_embedding_score": 0.6484404504299164,
+          "semantic_memorization_rate_0_90": 0.001,
+          "corpus_coverage": 0.47823156601674943,
+          "distinct_match_rate": 0.99,
+          "mean_best_levenshtein_similarity": 0.28521603040631466,
+          "mean_best_indel_similarity": 0.42956764813234555
+        },
+        "p_free_start8_then_min_p_0_1": {
+          "mean_best_embedding_score": 0.6587721969783306,
+          "median_best_embedding_score": 0.6709270179271698,
+          "semantic_memorization_rate_0_90": 0.003,
+          "corpus_coverage": 0.48298928810292074,
+          "distinct_match_rate": 0.9855,
+          "mean_best_levenshtein_similarity": 0.28918918058380516,
+          "mean_best_indel_similarity": 0.43382317356350325
+        },
+        "v_min_p_0_1": {
+          "mean_best_embedding_score": 0.6735204204618931,
+          "median_best_embedding_score": 0.708593100309372,
+          "semantic_memorization_rate_0_90": 0.012,
+          "corpus_coverage": 0.48562377811170615,
+          "distinct_match_rate": 0.9555,
+          "mean_best_levenshtein_similarity": 0.2932798868594126,
+          "mean_best_indel_similarity": 0.4355833050129553
+        },
+        "v_temp_0_7": {
+          "mean_best_embedding_score": 0.6686011319607497,
+          "median_best_embedding_score": 0.688016265630722,
+          "semantic_memorization_rate_0_90": 0.0065,
+          "corpus_coverage": 0.47554519056317496,
+          "distinct_match_rate": 0.9695,
+          "mean_best_levenshtein_similarity": 0.29233785079739943,
+          "mean_best_indel_similarity": 0.43584191983387777
+        }
+      }
+    }
+  }
+}

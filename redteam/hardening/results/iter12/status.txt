@@ -1,1 +1,7 @@
 reproduce train: byte-identical to committed (job 66323a11-80d, A100 80GB, before node loss)
+reproduce_test rc=0 seconds=511 NVIDIA A100 80GB PCIe
+reproduce train: byte-identical to committed
+reproduce test: byte-identical to committed
+variants_A rc=0 seconds=1169 NVIDIA A100 80GB PCIe
+variants_B rc=0 seconds=883 NVIDIA A100 80GB PCIe
+validate rc=0
