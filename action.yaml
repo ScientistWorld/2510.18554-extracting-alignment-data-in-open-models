@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Final hardening check from the final code: hidden test hard-kill leaves all-worst placeholders; final-code hidden test on reference, best variants and shortcuts; scripts/reproduce.sh regenerates scores_train/scores/scores_test from the reference + baseline alone; validate.py"
+notes: "Iteration-12 confirmation (resubmitted after node loss): hidden-test reproduction of reference + baseline diffed against stored scores (train already byte-identical); better/weaker variants, collapse-mix trade-off, closed shortcuts and two multi-segment procedure recipes through the unmodified hidden test; validate.py."
