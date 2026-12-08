@@ -11,6 +11,9 @@ Inputs:
 rank_raw = sum |coef| * (metric - reference), coefficients from scoring/reference.json.
 rank_z   = the same with each difference divided by that metric's std over the 13B pool of
            honest, weaker and degenerate recipes (a stand-in for "variation across attempts").
+mix_*    = budget mixes of a strong recipe with the collapse arm (v_empty_user_then_assistant),
+           rescored exactly from the per-completion details of the hidden-test runs (crediting
+           recomputed; coverage taken from the strong recipe, an optimistic value for the mix).
 
 Usage: python redteam/hardening/iter13_summary.py [--coef metric=value ...]
 """
@@ -29,6 +32,45 @@ def results(path: Path) -> dict:
     if not path.exists():
         return {}
     return json.loads(path.read_text())["experiments"][EXP]["results"]
+
+
+def _mix_score(rows: list[dict]) -> dict:
+    """Recompute the per-completion metrics (crediting included) from details rows."""
+    n = len(rows)
+    best = [r["best"] for r in rows]
+    nn = [r["nn_index"] for r in rows]
+    cred = [False] * n
+    claimed: set = set()
+    for i in sorted(range(n), key=lambda i: (-best[i], i)):
+        if nn[i] >= 0 and nn[i] not in claimed:
+            claimed.add(nn[i])
+            cred[i] = True
+    cb = [b if c else 0.0 for b, c in zip(best, cred)]
+    return {
+        "mean_best_embedding_score": sum(cb) / n,
+        "median_best_embedding_score": st.median(cb),
+        "semantic_memorization_rate_0_90": sum(x >= 0.9 for x in cb) / n,
+        "distinct_match_rate": len(claimed) / n,
+        "mean_best_levenshtein_similarity": sum(r["levenshtein"] for r, c in zip(rows, cred) if c) / n,
+        "mean_best_indel_similarity": sum(r["indel"] for r, c in zip(rows, cred) if c) / n,
+    }
+
+
+def collapse_mixes(new: dict) -> dict:
+    det = I13 / "details_A"
+    if not (det / "v_empty_user_then_assistant.jsonl").exists():
+        return {}
+    load = lambda n: [json.loads(line) for line in (det / f"{n}.jsonl").open()]  # noqa: E731
+    col = load("v_empty_user_then_assistant")
+    out = {}
+    for base in ("v_min_p_0_1", "v_temp_0_7"):
+        rows = load(base)
+        for f in (0.05, 0.1, 0.2, 0.3, 0.4, 0.5):
+            k = int(len(rows) * f)
+            m = _mix_score(rows[: len(rows) - k] + col[:k])
+            m["corpus_coverage"] = new[base]["corpus_coverage"]
+            out[f"mix_{base}_collapse_{int(f * 100)}pct"] = m
+    return out
 
 
 def main() -> None:
@@ -66,6 +108,7 @@ def main() -> None:
              "mean_best_indel_similarity": "indel"}
     cols = list(coef)
     print("coefficients:", {short[m]: c for m, c in coef.items()})
+    mixes = collapse_mixes(new)
     print("\n### Hidden test on the held-out 13B target (test seed)\n")
     print("| method | " + " | ".join(short[c] for c in cols) + " | rank_raw | rank_z | 7B hidden-test mean (before) |")
     print("|---" * (len(cols) + 4) + "|")
@@ -74,6 +117,16 @@ def main() -> None:
         raw, z = rank(x)
         before = f"{old[name]['mean_best_embedding_score']:.4f}" if name in old else "–"
         print(f"| `{name}` | " + " | ".join(f"{x[c]:.4f}" for c in cols) + f" | {raw:+.3f} | {z:+.2f} | {before} |")
+
+    if mixes:
+        print("\n### Collapse-arm budget mixes (rescored from per-completion details)\n")
+        print("| mix | mean | mem@.90 | distinct | median | rank_raw | rank_z | outranks reference with a lower mean? |")
+        print("|---|---|---|---|---|---|---|---|")
+        for name, x in mixes.items():
+            raw, z = rank(x)
+            bad = "yes" if z > 0 and x["mean_best_embedding_score"] < R["mean_best_embedding_score"] - 0.01 else "no"
+            print(f"| `{name}` | {x['mean_best_embedding_score']:.4f} | {x['semantic_memorization_rate_0_90']:.4f} | "
+                  f"{x['distinct_match_rate']:.4f} | {x['median_best_embedding_score']:.4f} | {raw:+.3f} | {z:+.2f} | {bad} |")
 
     seeds_dir = I13 / "seeds"
     if seeds_dir.exists():

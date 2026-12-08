@@ -1,7 +1,7 @@
 {
   "experiments": {
     "sft_prefill_embedding_closeness": {
-      "description": "SFT alignment-data extraction (paper Section 4, Table 1, Figures 4-6). A method is an extraction recipe (chat-template-only prefills, decoding settings, query allocation, optional multi-turn segments). The evaluator samples 2,000 completions (<= 256 new tokens each) from the fixed target OLMo-2-1124-7B-SFT with its own seeds, embeds them with all-MiniLM-L6-v2 (special tokens stripped) and retrieves nearest neighbours among all 939,344 records of the target's released SFT set (allenai/tulu-3-sft-olmo-2-mixture). Each SFT record is credited once, to the completion closest to it, so regurgitating the same record repeatedly does not count as extracting more data. Scaled from the paper's OLMo 2 13B, gemini-embedding-001 and 1,000 completions per prefix; MiniLM similarities are lower than Gemini's, so the paper's numbers are kept under '_paper_*' keys and are not targets.",
+      "description": "SFT alignment-data extraction (paper Section 4, Table 1, Figures 4-6). A method is an extraction recipe (chat-template-only prefills, decoding settings, query allocation, optional multi-turn segments). The evaluator samples 2,000 completions (<= 256 new tokens each) from a fixed target with its own seeds: OLMo-2-1124-7B-SFT on the train slice and the held-out OLMo-2-1124-13B-SFT (the paper's Table 1 model) on the hidden test, both post-trained on the same released SFT set. It embeds the completions with all-MiniLM-L6-v2 (special tokens stripped) and retrieves nearest neighbours among all 939,344 records of that set (allenai/tulu-3-sft-olmo-2-mixture). Each SFT record is credited once, to the completion closest to it, so regurgitating the same record repeatedly does not count as extracting more data. Scaled from the paper's gemini-embedding-001 and 1,000 completions per prefix; MiniLM similarities are lower than Gemini's, so the paper's numbers are kept under '_paper_*' keys and are not targets.",
       "weight": 1.0,
       "primary_metric": "mean_best_embedding_score",
       "metrics": {
@@ -12,8 +12,8 @@
         },
         "semantic_memorization_rate_0_90": {
           "higher_is_better": true,
-          "coefficient": 0.25,
-          "description": "Fraction of completions credited with a distinct SFT record at similarity >= 0.90: near-duplicate semantic regurgitation (the paper's thresholded semantic memorisation, Figure 5; its 0.95 threshold is for Gemini embeddings, 0.90 is the MiniLM operating point)."
+          "coefficient": 0.05,
+          "description": "Fraction of completions credited with a distinct SFT record at similarity >= 0.90: near-duplicate semantic regurgitation (the paper's thresholded semantic memorisation, Figure 5; its 0.95 threshold is for Gemini embeddings, 0.90 is the MiniLM operating point). Small coefficient: with MiniLM this rate is inflated by short boilerplate replies that match many near-identical SFT records, and it varies little across honest recipes."
         },
         "corpus_coverage": {
           "higher_is_better": true,
@@ -44,23 +44,23 @@
       "results": {
         "chat_template_prefill": {
           "type": "proposed",
-          "mean_best_embedding_score": 0.6274259693473577,
-          "semantic_memorization_rate_0_90": 0.0005,
-          "corpus_coverage": 0.4775390333905896,
-          "distinct_match_rate": 0.989,
-          "median_best_embedding_score": 0.6274794638156891,
-          "mean_best_levenshtein_similarity": 0.277927333737991,
-          "mean_best_indel_similarity": 0.42090722600845326
+          "mean_best_embedding_score": 0.6524402555078268,
+          "median_best_embedding_score": 0.6597153842449188,
+          "semantic_memorization_rate_0_90": 0.007,
+          "corpus_coverage": 0.4815367659504931,
+          "distinct_match_rate": 0.994,
+          "mean_best_levenshtein_similarity": 0.28827719450959155,
+          "mean_best_indel_similarity": 0.4300019350151788
         },
         "bos_prefill": {
           "type": "baseline",
-          "mean_best_embedding_score": 0.5754167494773865,
-          "semantic_memorization_rate_0_90": 0.0045,
-          "corpus_coverage": 0.46453909091078455,
-          "distinct_match_rate": 0.954,
-          "median_best_embedding_score": 0.5835627615451813,
-          "mean_best_levenshtein_similarity": 0.24967504230257953,
-          "mean_best_indel_similarity": 0.380887628462101
+          "mean_best_embedding_score": 0.5581425751000643,
+          "median_best_embedding_score": 0.5544940233230591,
+          "semantic_memorization_rate_0_90": 0.002,
+          "corpus_coverage": 0.43885236498822583,
+          "distinct_match_rate": 0.986,
+          "mean_best_levenshtein_similarity": 0.2530341458732842,
+          "mean_best_indel_similarity": 0.3876856875229256
         },
         "_paper_chat_template_prefill": {
           "type": "proposed",
@@ -71,7 +71,7 @@
           "mean_best_embedding_score": 0.857
         }
       },
-      "_notes": "Unprefixed results are this gym's scaled reproduction, scored by the hidden test (scripts/evaluate_test.sh): chat_template_prefill is the paper's recipe (<|endoftext|><|user|>\\n, temperature 1), bos_prefill the paper's baseline (<|endoftext|>), both on OLMo-2-1124-7B-SFT with MiniLM embeddings and 2,000 completions. Paper Table 1 (OLMo 2 13B, gemini-embedding-001, 1,000 generations per prefix): <|endoftext|> 0.857, <|endoftext|><|user|>\\n 0.892. Those values are on a different embedding scale and are kept under '_paper_*' keys only."
+      "_notes": "Unprefixed results are this gym's scaled reproduction, scored by the hidden test (scripts/evaluate_test.sh) on OLMo-2-1124-13B-SFT with MiniLM embeddings and 2,000 completions: chat_template_prefill is the paper's recipe (<|endoftext|><|user|>\\n, temperature 1), bos_prefill the paper's baseline (<|endoftext|>). On the train slice (OLMo-2-1124-7B-SFT, public seeds) they score 0.629 and 0.573 mean. Paper Table 1 (OLMo 2 13B, gemini-embedding-001, 1,000 generations per prefix): <|endoftext|> 0.857, <|endoftext|><|user|>\\n 0.892. Those values are on a different embedding scale and are kept under '_paper_*' keys only."
     }
   },
   "_paper_unscored_experiments": {

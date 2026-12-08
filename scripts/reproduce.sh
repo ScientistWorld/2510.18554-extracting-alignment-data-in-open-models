@@ -1,5 +1,5 @@
 #!/bin/bash
-# Reproduce the reference end to end (inside the compute container, one GPU,
+# Reproduce the reference end to end (inside the compute container, one 80 GB GPU,
 # after scripts/download.sh): write the paper's recipe and the BOS baseline
 # recipe, then score both on the train slice (scores.json, scores_train.json)
 # and the hidden test (scores_test.json).

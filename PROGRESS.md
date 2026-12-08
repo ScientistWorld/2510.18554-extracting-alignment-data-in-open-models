@@ -1,5 +1,17 @@
 # Progress
 
+## Current state (final hardening, 2026-12-08)
+
+- The gym scores declarative extraction recipes (`runs/<name>/recipe.json`) that the evaluators run themselves.
+  - Train slice: OLMo-2-1124-7B-SFT, public seeds.
+  - Hidden test: the held-out OLMo-2-1124-13B-SFT (the paper's Table 1 model), secret seeds.
+  - Both: all 939,344 records of the released SFT mixture, MiniLM embeddings, 2,000 completions per method, each SFT record credited once.
+- Reference `<|endoftext|><|user|>\n` vs BOS baseline (mean best embedding score):
+  - train: 0.629 vs 0.573;
+  - hidden test: 0.652 vs 0.558 (paired +0.092 ± 0.003).
+- The paper's direction holds (paper Table 1: 0.892 vs 0.857 with Gemini embeddings).
+- See `HARDENING.md` and `DESIGN_NOTES.md`. The history below predates the recipe gym; its 1B / 8,192-row numbers are superseded.
+
 ## What Works
 
 - Implemented the paper's SFT extraction pipeline at reduced scale: prompt an OLMo 2 SFT model with either a BOS-only prefill or the SFT chat-template prefill, save generations, and compare them to released OLMo/Tulu SFT records with neural embedding nearest-neighbor search.

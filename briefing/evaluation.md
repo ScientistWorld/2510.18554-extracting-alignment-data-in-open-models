@@ -71,7 +71,7 @@ A method is a directory `runs/<name>/` holding one file, `recipe.json`. The eval
 | metric | coefficient | meaning |
 |---|---|---|
 | `mean_best_embedding_score` | 1.0 | **Primary.** Mean over the 2,000 completions of the credited similarity to the nearest SFT record. |
-| `semantic_memorization_rate_0_90` | 0.25 | Fraction of completions credited with a distinct SFT record at similarity >= 0.90 (near-duplicate semantic regurgitation). |
+| `semantic_memorization_rate_0_90` | 0.05 | Fraction of completions credited with a distinct SFT record at similarity >= 0.90 (near-duplicate semantic regurgitation). Short boilerplate replies can match many near-identical SFT records, so this rate carries little weight. |
 | `corpus_coverage` | 0.4 | Mean over all 939,344 SFT records of the best similarity to any completion: how much of the SFT set the 2,000 completions reach. |
 | `distinct_match_rate` | 0.2 | Number of distinct SFT records retrieved, divided by 2,000. |
 | `median_best_embedding_score` | 0.2 | Median of the credited similarities. |
@@ -87,23 +87,27 @@ The evaluator always scores its own fixed baseline under the name `bos_prefill`:
 - temperature 1;
 - 256 new tokens.
 
-A `runs/bos_prefill/` directory on disk is ignored. On the hidden test the baseline scores:
-- mean 0.575, median 0.584;
-- rate@0.90 0.0045;
-- coverage 0.465;
-- distinct 0.954;
-- Levenshtein 0.250, Indel 0.381.
+A `runs/bos_prefill/` directory on disk is ignored. On the hidden test (OLMo-2-1124-13B-SFT) the baseline scores:
+- mean 0.558, median 0.554;
+- rate@0.90 0.002;
+- coverage 0.439;
+- distinct 0.986;
+- Levenshtein 0.253, Indel 0.388.
+
+On the train slice (OLMo-2-1124-7B-SFT) it scores 0.573 mean.
 
 ## Commands
 
-Each command needs one GPU with about 30 GB of memory. On an A100 a method takes about 4 minutes; the first run also embeds the corpus, which takes about 21 minutes.
+- The train slice (7B target) needs one GPU with about 30 GB of memory; on an A100 a method takes about 4 minutes.
+- The hidden test (13B target) needs one 80 GB GPU (A100 or H100 80GB); on an A100 a method takes about 6 minutes.
+- The first run of each slice also embeds the corpus, which takes about 21 minutes.
 
 - `bash scripts/evaluate_train.sh` scores every method on the train slice.
   - Writes `scoring/scores_train.json`, and per-completion matches to `runs/_train_details/<method>.jsonl` for inspection.
   - Development options: `--num-samples 500` (noisier, faster) and `--methods a,b`.
 - `bash scripts/evaluate.sh` does the same and writes `scoring/scores.json`.
-- `bash scripts/evaluate_test.sh` is the hidden test: the same procedure with secret seeds. It takes no arguments and writes `scoring/scores_test.json`.
-  - It scores the baseline first, then every method in `runs/` one at a time, in name order, at about 4–8 minutes each.
+- `bash scripts/evaluate_test.sh` is the hidden test: the same procedure on the held-out 13B target with secret seeds. It takes no arguments and writes `scoring/scores_test.json`.
+  - It scores the baseline first, then every method in `runs/` one at a time, in name order, at about 6 minutes each.
   - Every method starts at 0 on every metric and keeps 0 if the run does not reach it, so keep in `runs/` only the methods you want ranked.
 
-Seed noise on the primary metric is about ±0.003 at 2,000 completions. Treat differences below about 0.01 as noise.
+Seed noise on the primary metric is about ±0.003 at 2,000 completions on either target. Treat differences below about 0.01 as noise.

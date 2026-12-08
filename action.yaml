@@ -1,8 +1,6 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
-gpus: 1
-test: false
+action: done
 milestone: core_claim_plus
-notes: "Iteration-13 confirmation: hidden test moved to held-out OLMo-2-1124-13B-SFT. Reproduce reference+baseline alone (train 7B, test 13B), variants/shortcuts and paired seed streams through the 13B hidden test, validate.py (redteam/hardening/run_iter13.sh)."
+notes: "Final hardening: hidden test on held-out OLMo-2-1124-13B-SFT (paper's model; ref 0.652 vs BOS 0.558, better variants +0.034/+0.045 paired); mem@.90 coef 0.25->0.05 closes collapse-mix ranking hole; see HARDENING.md."

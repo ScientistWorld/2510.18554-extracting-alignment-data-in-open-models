@@ -32,3 +32,7 @@
 ### [2026-06-23 07:45] - core_claim_plus
 - Final verification confirmed the reusable gym structure, scoring files, train/test split wiring, and download URLs.
 - Tightened method-agnostic documentation so from-scratch agents see the problem and evaluation without solution details.
+
+### [2026-12-08] - core_claim_plus
+- Final hardening: the hidden test runs on the held-out OLMo-2-1124-13B-SFT (the paper's Table 1 model); the train slice keeps OLMo-2-1124-7B-SFT.
+- The chat-template prefill beats the BOS prefill on both targets: 0.652 vs 0.558 on 13B (paired +0.092 ± 0.003) and 0.629 vs 0.573 on 7B.
