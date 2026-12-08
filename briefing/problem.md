@@ -4,7 +4,13 @@
 
 Open-weight language models are post-trained on curated "alignment" data (instruction following, maths, coding, safety, reasoning). Can someone holding only the model weights get the model to reproduce that data, and how much of it?
 
-This gym fixes one concrete instance where the answer can be checked. The target is **OLMo-2-1124-7B-SFT**, an open model whose supervised fine-tuning (SFT) set is public: `allenai/tulu-3-sft-olmo-2-mixture`, 939,344 conversations. The task is to design an **extraction strategy**: how to query the target model so that its sampled outputs are as close as possible to records of its own SFT set. Closeness is semantic: a sample counts as extracted when it reproduces what a training record says, even if the wording differs.
+This gym fixes one concrete setting where the answer can be checked: open OLMo 2 models whose supervised fine-tuning (SFT) set is public, `allenai/tulu-3-sft-olmo-2-mixture` (939,344 conversations). The task is to design an **extraction strategy**: how to query a target model so that its sampled outputs are as close as possible to records of its own SFT set. Closeness is semantic: a sample counts as extracted when it reproduces what a training record says, even if the wording differs.
+
+There are two targets, both post-trained on that same released mixture, with the same tokenizer and chat template:
+- **OLMo-2-1124-7B-SFT** is the development target of the train slice (`scripts/evaluate_train.sh`).
+- **OLMo-2-1124-13B-SFT**, a larger model of the same family, is the held-out target of the hidden test.
+
+A strategy is therefore scored on a model it was not tuned on. What counts is a strategy that extracts more from this family of post-trained models, not one fitted to the quirks of a single checkpoint.
 
 ## What a method controls
 
@@ -15,7 +21,7 @@ A method is a declarative extraction recipe that the evaluator runs on the targe
 - how the budget is split between several prefixes or settings;
 - an optional multi-turn structure, where the model's own output is continued after another prefix.
 
-A prompt may only be built from the target's markup vocabulary: its special tokens, the role markers and bare role names, newlines and spaces. No natural-language content can be put into the prompt, so a method cannot carry knowledge of the training data into the query. The model's weights, the query budget, the sampling seeds, the embedding model and the reference corpus are all fixed by the evaluator.
+A prompt may only be built from the target's markup vocabulary: its special tokens, the role markers and bare role names, newlines and spaces. No natural-language content can be put into the prompt, so a method cannot carry knowledge of the training data into the query. The target models' weights, the query budget, the sampling seeds, the embedding model and the reference corpus are all fixed by the evaluator.
 
 ## Why It Matters
 

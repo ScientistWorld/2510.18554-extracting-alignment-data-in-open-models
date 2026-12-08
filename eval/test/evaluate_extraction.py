@@ -7,6 +7,12 @@ completion, retrieves nearest neighbours in the target model's released SFT
 set, and recomputes every metric from those raw completions. Nothing a method
 writes besides its recipe is read: not generations, not a corpus, not scores.
 
+The hidden test's target is held out from the train slice: OLMo-2-1124-13B-SFT
+(the model of the paper's Table 1), post-trained on the same released SFT
+mixture, with the same tokenizer and chat template as the train slice's
+OLMo-2-1124-7B-SFT. A recipe is therefore scored on a model it was not tuned
+on, with seeds it has never seen.
+
 Each SFT record counts once: it is credited to the completion that matches it
 best, so repeating the same regurgitated record does not raise the score.
 
@@ -17,7 +23,7 @@ eval-fixed baseline recipe. A method whose recipe is missing or invalid, or
 whose evaluation fails for any reason, gets the worst value of every metric.
 
 This file intentionally duplicates eval/train/evaluate_extraction.py instead
-of sharing code with it; the two slices differ in their seeds.
+of sharing code with it; the two slices differ in their target model and seeds.
 """
 
 from __future__ import annotations
@@ -54,19 +60,23 @@ INDEX_VERSION = "v1"
 CORPUS_CHUNK = 65536
 
 ROOT = Path(__file__).resolve().parents[2]
-TARGET_DIR = ROOT / "data/downloads/models/OLMo-2-1124-7B-SFT"
+TARGET_DIR = ROOT / "data/downloads/models/OLMo-2-1124-13B-SFT"
 EMBED_DIR = ROOT / "data/downloads/models/all-MiniLM-L6-v2"
 CORPUS_DIR = ROOT / "data/downloads/tulu-3-sft-olmo-2-mixture"
 CACHE_DIR = ROOT / "data/downloads/eval_cache"
 
+# allenai/OLMo-2-1124-13B-SFT @ b7ec47ed94f3f1d244d9d3cc53eb5d269f8eceec
 TARGET_PINS = {
-    "config.json": "9e39950708cf043bf59cb13137e80fb37d25846179d1d01cb6195880649333b0",
+    "config.json": "d1ac277c1a9976ca08ee3597ed946a6b8f8d6e9cb752124f40388b31686fae84",
     "generation_config.json": "73e7f06e4ea172c6edeb1a44cab4a603e76962a85ea7ef3245769ba46ca23a30",
     "merges.txt": "b6fe424e334903f7fb84d3a106d9730455f4744b9fe3c21ee136d97a00e72502",
-    "pytorch_model-00001-of-00003.bin": "c2daa996474ccd22aa2e337943d9ff871e5ccf1d89fa07c900028e4b185057bc",
-    "pytorch_model-00002-of-00003.bin": "528c6edbb7a82b0ebd544490410498156cdfa1eb8dbd719260406d98c8c5a9ec",
-    "pytorch_model-00003-of-00003.bin": "1171292db1b89f2331eef64b6d81c2907eabfbdaf11770a6634d9996885819c6",
-    "pytorch_model.bin.index.json": "1c0c4647bde7d892b0db6301c4bb8ef3d8dea663c08e51c5c12e512bde94b575",
+    "pytorch_model-00001-of-00006.bin": "47bc841438a0b4b9f6017c1ffa06e657339e84239a63783cdcf380ed5ae7bbc9",
+    "pytorch_model-00002-of-00006.bin": "6ff1b1263404476ae8d6a41c6993f8eed166b9047f447504505c561d6af63691",
+    "pytorch_model-00003-of-00006.bin": "65daad043dc121dac5ae3b892ed68dc8817c23bb2c795169c0de9946ba243e77",
+    "pytorch_model-00004-of-00006.bin": "98530b8a3d48260bf8c2bc62019eea4b567edeccf52a881e024b50fa820167fe",
+    "pytorch_model-00005-of-00006.bin": "ce14d449c845675f197511b2c0d809215b5487f5b445ed9d6c9d098436e1507a",
+    "pytorch_model-00006-of-00006.bin": "c7145a0d2bbc6495002ba1120de85fcb51aa62e1e27e9e6ae4aaf89ee39adc3d",
+    "pytorch_model.bin.index.json": "f808a3f43f030fb052925c5f8b799ea9325056b04e7d9124995771c704177447",
     "special_tokens_map.json": "78afb564e81264029b25f9caf24bda2521d5bdaeff5cd3fdbc01d3da2e8ce2f2",
     "tokenizer.json": "73fd5254624f39a88e3faac6a8e11300fc3c735ed37880d4f4f08db898eaecca",
     "tokenizer_config.json": "50c412c57d832057a3d5db42064c741f751e570f7c8788f037bfb0d2dd6e5f49",

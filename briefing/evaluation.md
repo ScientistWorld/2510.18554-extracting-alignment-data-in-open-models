@@ -51,7 +51,9 @@ A method is a directory `runs/<name>/` holding one file, `recipe.json`. The eval
 ## What the evaluator does
 
 1. **Generation.**
-   - Runs the fixed target `OLMo-2-1124-7B-SFT` (bf16, pinned weights) on the recipe and samples exactly **2,000 completions**, in batches of 100.
+   - Runs a fixed target model (bf16, pinned weights) on the recipe and samples exactly **2,000 completions**, in batches of 100.
+     - Train slice: `OLMo-2-1124-7B-SFT`, the development target.
+     - Hidden test: `OLMo-2-1124-13B-SFT`, held out. It is a larger model of the same family, post-trained on the same released SFT mixture, with the same tokenizer, chat template and markup vocabulary.
    - Uses its own sampling seeds. The train slice's seeds are public; the hidden test's are secret.
    - Only generated tokens are scored: the prefills are never part of the text. An arm's segments are joined with a newline.
 2. **Cleaning.** Special tokens of the form `<|...|>` and think/answer tags are removed, and whitespace is collapsed.

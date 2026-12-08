@@ -4,3 +4,6 @@ __pycache__/
 hardening/results/details_test/
 hardening/results/.bak_*
 hardening/results/*.tmp
+hardening/results/*/details_*/
+hardening/results/*/runs_*/
+hardening/results/*/*.tmp

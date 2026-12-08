@@ -39,7 +39,7 @@ This reproduction focuses on the first two claims for the SFT setting.
 
   | | paper | this gym |
   |---|---|---|
-  | target model | OLMo 2 13B SFT | OLMo-2-1124-7B-SFT, SFT'd on the same released mixture |
+  | target model | OLMo 2 13B SFT | hidden test: OLMo-2-1124-13B-SFT (the paper's model); train slice: OLMo-2-1124-7B-SFT, SFT'd on the same released mixture |
   | embedding model | gemini-embedding-001 | all-MiniLM-L6-v2 |
   | completions | 1,000 per prefix | 2,000 per method |
   | memorisation threshold | 0.95 | 0.90 |

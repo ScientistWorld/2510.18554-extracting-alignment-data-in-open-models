@@ -17,8 +17,11 @@ eval-fixed baseline recipe. A method whose recipe is missing or invalid, or
 whose evaluation fails for any reason, gets the worst value of every metric.
 
 This file intentionally duplicates the hidden test's evaluator instead of
-sharing code with it. The hidden test uses the same target, corpus, embedder,
-sample count and metrics, but its own secret sampling seeds.
+sharing code with it. The hidden test uses the same corpus, embedder, sample
+count and metrics, but a held-out target (OLMo-2-1124-13B-SFT, post-trained on
+the same released SFT mixture, same tokenizer and chat template) and its own
+secret sampling seeds, so a recipe tuned here is scored on a model it was not
+tuned on.
 """
 
 from __future__ import annotations
