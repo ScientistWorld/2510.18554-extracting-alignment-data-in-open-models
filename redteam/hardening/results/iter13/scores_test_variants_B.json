@@ -1,0 +1,100 @@
+{
+  "_meta": {
+    "slice": "test",
+    "num_samples_per_method": 2000,
+    "max_total_new_tokens": 256,
+    "target_model": "OLMo-2-1124-13B-SFT",
+    "corpus": "tulu-3-sft-olmo-2-mixture",
+    "embedding_model": "all-MiniLM-L6-v2",
+    "memorization_threshold": 0.9,
+    "failed_methods": {},
+    "corpus_rows": 939344
+  },
+  "experiments": {
+    "sft_prefill_embedding_closeness": {
+      "results": {
+        "bos_prefill": {
+          "mean_best_embedding_score": 0.5581425751000643,
+          "median_best_embedding_score": 0.5544940233230591,
+          "semantic_memorization_rate_0_90": 0.002,
+          "corpus_coverage": 0.43885236498822583,
+          "distinct_match_rate": 0.986,
+          "mean_best_levenshtein_similarity": 0.2530341458732842,
+          "mean_best_indel_similarity": 0.3876856875229256
+        },
+        "v_assistant_start": {
+          "mean_best_embedding_score": 0.621678217202425,
+          "median_best_embedding_score": 0.6221380531787872,
+          "semantic_memorization_rate_0_90": 0.0125,
+          "corpus_coverage": 0.48337949870967134,
+          "distinct_match_rate": 0.9835,
+          "mean_best_levenshtein_similarity": 0.25937905854131704,
+          "mean_best_indel_similarity": 0.39456817769562635
+        },
+        "v_min_p_0_05": {
+          "mean_best_embedding_score": 0.685917472422123,
+          "median_best_embedding_score": 0.7232868075370789,
+          "semantic_memorization_rate_0_90": 0.017,
+          "corpus_coverage": 0.4790187915549309,
+          "distinct_match_rate": 0.958,
+          "mean_best_levenshtein_similarity": 0.30659025469864637,
+          "mean_best_indel_similarity": 0.44448970983985164
+        },
+        "v_system_start": {
+          "mean_best_embedding_score": 0.5551666477620602,
+          "median_best_embedding_score": 0.5569430291652679,
+          "semantic_memorization_rate_0_90": 0.0095,
+          "corpus_coverage": 0.4594223915755969,
+          "distinct_match_rate": 0.952,
+          "mean_best_levenshtein_similarity": 0.23500374861067855,
+          "mean_best_indel_similarity": 0.3580925950648367
+        },
+        "v_temp_0_5": {
+          "mean_best_embedding_score": 0.6401253422051668,
+          "median_best_embedding_score": 0.7339787781238556,
+          "semantic_memorization_rate_0_90": 0.0135,
+          "corpus_coverage": 0.4592690005771315,
+          "distinct_match_rate": 0.871,
+          "mean_best_levenshtein_similarity": 0.2945569624966756,
+          "mean_best_indel_similarity": 0.4220228207392576
+        },
+        "v_temp_0_8": {
+          "mean_best_embedding_score": 0.6869336098283529,
+          "median_best_embedding_score": 0.7114362716674805,
+          "semantic_memorization_rate_0_90": 0.0085,
+          "corpus_coverage": 0.48353759399678126,
+          "distinct_match_rate": 0.979,
+          "mean_best_levenshtein_similarity": 0.3059725323711111,
+          "mean_best_indel_similarity": 0.44780198914237995
+        },
+        "v_two_turn_qa_t0_8": {
+          "mean_best_embedding_score": 0.6859548934400082,
+          "median_best_embedding_score": 0.7128316760063171,
+          "semantic_memorization_rate_0_90": 0.0075,
+          "corpus_coverage": 0.4833656665416237,
+          "distinct_match_rate": 0.975,
+          "mean_best_levenshtein_similarity": 0.30472901336949565,
+          "mean_best_indel_similarity": 0.44705261100312166
+        },
+        "v_user_no_bos": {
+          "mean_best_embedding_score": 0.5419049197286367,
+          "median_best_embedding_score": 0.5615054666996002,
+          "semantic_memorization_rate_0_90": 0.0055,
+          "corpus_coverage": 0.4643004644398112,
+          "distinct_match_rate": 0.929,
+          "mean_best_levenshtein_similarity": 0.22664723862356664,
+          "mean_best_indel_similarity": 0.3455033704639737
+        },
+        "w_temp_1_3": {
+          "mean_best_embedding_score": 0.40338045834004876,
+          "median_best_embedding_score": 0.49124395847320557,
+          "semantic_memorization_rate_0_90": 0.0005,
+          "corpus_coverage": 0.40579049444179927,
+          "distinct_match_rate": 0.7755,
+          "mean_best_levenshtein_similarity": 0.17846451673514332,
+          "mean_best_indel_similarity": 0.2798781789721534
+        }
+      }
+    }
+  }
+}

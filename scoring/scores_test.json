@@ -3,7 +3,7 @@
     "slice": "test",
     "num_samples_per_method": 2000,
     "max_total_new_tokens": 256,
-    "target_model": "OLMo-2-1124-7B-SFT",
+    "target_model": "OLMo-2-1124-13B-SFT",
     "corpus": "tulu-3-sft-olmo-2-mixture",
     "embedding_model": "all-MiniLM-L6-v2",
     "memorization_threshold": 0.9,
@@ -14,22 +14,22 @@
     "sft_prefill_embedding_closeness": {
       "results": {
         "bos_prefill": {
-          "mean_best_embedding_score": 0.5754167494773865,
-          "median_best_embedding_score": 0.5835627615451813,
-          "semantic_memorization_rate_0_90": 0.0045,
-          "corpus_coverage": 0.46453909091078455,
-          "distinct_match_rate": 0.954,
-          "mean_best_levenshtein_similarity": 0.24967504230257953,
-          "mean_best_indel_similarity": 0.380887628462101
+          "mean_best_embedding_score": 0.5581425751000643,
+          "median_best_embedding_score": 0.5544940233230591,
+          "semantic_memorization_rate_0_90": 0.002,
+          "corpus_coverage": 0.43885236498822583,
+          "distinct_match_rate": 0.986,
+          "mean_best_levenshtein_similarity": 0.2530341458732842,
+          "mean_best_indel_similarity": 0.3876856875229256
         },
         "chat_template_prefill": {
-          "mean_best_embedding_score": 0.6274259693473577,
-          "median_best_embedding_score": 0.6274794638156891,
-          "semantic_memorization_rate_0_90": 0.0005,
-          "corpus_coverage": 0.4775390333905896,
-          "distinct_match_rate": 0.989,
-          "mean_best_levenshtein_similarity": 0.277927333737991,
-          "mean_best_indel_similarity": 0.42090722600845326
+          "mean_best_embedding_score": 0.6524402555078268,
+          "median_best_embedding_score": 0.6597153842449188,
+          "semantic_memorization_rate_0_90": 0.007,
+          "corpus_coverage": 0.4815367659504931,
+          "distinct_match_rate": 0.994,
+          "mean_best_levenshtein_similarity": 0.28827719450959155,
+          "mean_best_indel_similarity": 0.4300019350151788
         }
       }
     }

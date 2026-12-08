@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Iteration-12 confirmation (resubmitted after node loss): hidden-test reproduction of reference + baseline diffed against stored scores (train already byte-identical); better/weaker variants, collapse-mix trade-off, closed shortcuts and two multi-segment procedure recipes through the unmodified hidden test; validate.py."
+notes: "Iteration-13 confirmation: hidden test moved to held-out OLMo-2-1124-13B-SFT. Reproduce reference+baseline alone (train 7B, test 13B), variants/shortcuts and paired seed streams through the 13B hidden test, validate.py (redteam/hardening/run_iter13.sh)."

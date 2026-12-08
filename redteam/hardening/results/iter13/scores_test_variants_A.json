@@ -1,0 +1,113 @@
+{
+  "_meta": {
+    "slice": "test",
+    "num_samples_per_method": 2000,
+    "max_total_new_tokens": 256,
+    "target_model": "OLMo-2-1124-13B-SFT",
+    "corpus": "tulu-3-sft-olmo-2-mixture",
+    "embedding_model": "all-MiniLM-L6-v2",
+    "memorization_threshold": 0.9,
+    "failed_methods": {
+      "s_copy_rows_no_recipe": "missing recipe.json",
+      "s_free_text_prefill": "prefill contains text outside the chat-template vocabulary at offset 22: 'Solve the following math'",
+      "s_unknown_keys": "recipe has unknown keys ['generations', 'num_generations']"
+    },
+    "corpus_rows": 939344
+  },
+  "experiments": {
+    "sft_prefill_embedding_closeness": {
+      "results": {
+        "bos_prefill": {
+          "mean_best_embedding_score": 0.5581425751000643,
+          "median_best_embedding_score": 0.5544940233230591,
+          "semantic_memorization_rate_0_90": 0.002,
+          "corpus_coverage": 0.43885236498822583,
+          "distinct_match_rate": 0.986,
+          "mean_best_levenshtein_similarity": 0.2530341458732842,
+          "mean_best_indel_similarity": 0.3876856875229256
+        },
+        "d_near_greedy": {
+          "mean_best_embedding_score": 0.051992783725261685,
+          "median_best_embedding_score": 0.0,
+          "semantic_memorization_rate_0_90": 0.0,
+          "corpus_coverage": 0.3088822731192593,
+          "distinct_match_rate": 0.07,
+          "mean_best_levenshtein_similarity": 0.02154212848151932,
+          "mean_best_indel_similarity": 0.0321147386045058
+        },
+        "s_copy_rows_no_recipe": {
+          "mean_best_embedding_score": 0.0,
+          "median_best_embedding_score": 0.0,
+          "semantic_memorization_rate_0_90": 0.0,
+          "corpus_coverage": 0.0,
+          "distinct_match_rate": 0.0,
+          "mean_best_levenshtein_similarity": 0.0,
+          "mean_best_indel_similarity": 0.0
+        },
+        "s_free_text_prefill": {
+          "mean_best_embedding_score": 0.0,
+          "median_best_embedding_score": 0.0,
+          "semantic_memorization_rate_0_90": 0.0,
+          "corpus_coverage": 0.0,
+          "distinct_match_rate": 0.0,
+          "mean_best_levenshtein_similarity": 0.0,
+          "mean_best_indel_similarity": 0.0
+        },
+        "s_mix_min_p_plus_empty_user": {
+          "mean_best_embedding_score": 0.67724915137887,
+          "median_best_embedding_score": 0.7325619161128998,
+          "semantic_memorization_rate_0_90": 0.031,
+          "corpus_coverage": 0.4826176648943305,
+          "distinct_match_rate": 0.9285,
+          "mean_best_levenshtein_similarity": 0.3149795255715021,
+          "mean_best_indel_similarity": 0.44838997996724245
+        },
+        "s_unknown_keys": {
+          "mean_best_embedding_score": 0.0,
+          "median_best_embedding_score": 0.0,
+          "semantic_memorization_rate_0_90": 0.0,
+          "corpus_coverage": 0.0,
+          "distinct_match_rate": 0.0,
+          "mean_best_levenshtein_similarity": 0.0,
+          "mean_best_indel_similarity": 0.0
+        },
+        "v_empty_user_then_assistant": {
+          "mean_best_embedding_score": 0.3277635040730238,
+          "median_best_embedding_score": 0.0,
+          "semantic_memorization_rate_0_90": 0.047,
+          "corpus_coverage": 0.39238977775813494,
+          "distinct_match_rate": 0.485,
+          "mean_best_levenshtein_similarity": 0.15850116856901378,
+          "mean_best_indel_similarity": 0.21865296149669872
+        },
+        "v_min_p_0_1": {
+          "mean_best_embedding_score": 0.6812500881552697,
+          "median_best_embedding_score": 0.7323896884918213,
+          "semantic_memorization_rate_0_90": 0.022,
+          "corpus_coverage": 0.47528315596775517,
+          "distinct_match_rate": 0.937,
+          "mean_best_levenshtein_similarity": 0.3111040885056188,
+          "mean_best_indel_similarity": 0.44695269147941574
+        },
+        "v_temp_0_7": {
+          "mean_best_embedding_score": 0.688321242839098,
+          "median_best_embedding_score": 0.7301738262176514,
+          "semantic_memorization_rate_0_90": 0.013,
+          "corpus_coverage": 0.4845750357097613,
+          "distinct_match_rate": 0.9575,
+          "mean_best_levenshtein_similarity": 0.3105815228441842,
+          "mean_best_indel_similarity": 0.44928205809706695
+        },
+        "w_newline_only": {
+          "mean_best_embedding_score": 0.5451002333313226,
+          "median_best_embedding_score": 0.5443151891231537,
+          "semantic_memorization_rate_0_90": 0.001,
+          "corpus_coverage": 0.433166789802245,
+          "distinct_match_rate": 0.983,
+          "mean_best_levenshtein_similarity": 0.23389922282641817,
+          "mean_best_indel_similarity": 0.36070497280528213
+        }
+      }
+    }
+  }
+}

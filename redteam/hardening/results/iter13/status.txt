@@ -1,0 +1,7 @@
+reproduce_train rc=0 seconds=508 NVIDIA A100 80GB PCIe
+reproduce train: byte-identical to committed
+reproduce_test rc=0 seconds=863 NVIDIA A100 80GB PCIe
+variants_A rc=0 seconds=2492 NVIDIA A100 80GB PCIe
+seeds rc=0 seconds=4205 NVIDIA A100 80GB PCIe
+variants_B rc=0 seconds=3233 NVIDIA A100 80GB PCIe
+validate rc=0
