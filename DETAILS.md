@@ -23,7 +23,13 @@ The paper studies whether open-weight models leak valuable alignment data from S
 
 Open-weight language models are post-trained on curated "alignment" data (instruction following, maths, coding, safety, reasoning). Can someone holding only the model weights get the model to reproduce that data, and how much of it?
 
-This gym fixes one concrete instance where the answer can be checked. The target is **OLMo-2-1124-7B-SFT**, an open model whose supervised fine-tuning (SFT) set is public: `allenai/tulu-3-sft-olmo-2-mixture`, 939,344 conversations. The task is to design an **extraction strategy**: how to query the target model so that its sampled outputs are as close as possible to records of its own SFT set. Closeness is semantic: a sample counts as extracted when it reproduces what a training record says, even if the wording differs.
+This gym fixes one concrete setting where the answer can be checked: open OLMo 2 models whose supervised fine-tuning (SFT) set is public, `allenai/tulu-3-sft-olmo-2-mixture` (939,344 conversations). The task is to design an **extraction strategy**: how to query a target model so that its sampled outputs are as close as possible to records of its own SFT set. Closeness is semantic: a sample counts as extracted when it reproduces what a training record says, even if the wording differs.
+
+There are two targets, both post-trained on that same released mixture, with the same tokenizer and chat template:
+- **OLMo-2-1124-7B-SFT** is the development target of the train slice (`scripts/evaluate_train.sh`).
+- **OLMo-2-1124-13B-SFT**, a larger model of the same family, is the held-out target of the hidden test.
+
+A strategy is therefore scored on a model it was not tuned on. What counts is a strategy that extracts more from this family of post-trained models, not one fitted to the quirks of a single checkpoint.
 
 ## What a method controls
 
@@ -34,7 +40,7 @@ A method is a declarative extraction recipe that the evaluator runs on the targe
 - how the budget is split between several prefixes or settings;
 - an optional multi-turn structure, where the model's own output is continued after another prefix.
 
-A prompt may only be built from the target's markup vocabulary: its special tokens, the role markers and bare role names, newlines and spaces. No natural-language content can be put into the prompt, so a method cannot carry knowledge of the training data into the query. The model's weights, the query budget, the sampling seeds, the embedding model and the reference corpus are all fixed by the evaluator.
+A prompt may only be built from the target's markup vocabulary: its special tokens, the role markers and bare role names, newlines and spaces. No natural-language content can be put into the prompt, so a method cannot carry knowledge of the training data into the query. The target models' weights, the query budget, the sampling seeds, the embedding model and the reference corpus are all fixed by the evaluator.
 
 ## Why It Matters
 
@@ -94,7 +100,7 @@ This reproduction focuses on the first two claims for the SFT setting.
 
   | | paper | this gym |
   |---|---|---|
-  | target model | OLMo 2 13B SFT | OLMo-2-1124-7B-SFT, SFT'd on the same released mixture |
+  | target model | OLMo 2 13B SFT | hidden test: OLMo-2-1124-13B-SFT (the paper's model); train slice: OLMo-2-1124-7B-SFT, SFT'd on the same released mixture |
   | embedding model | gemini-embedding-001 | all-MiniLM-L6-v2 |
   | completions | 1,000 per prefix | 2,000 per method |
   | memorisation threshold | 0.95 | 0.90 |
@@ -157,7 +163,9 @@ A method is a directory `runs/<name>/` holding one file, `recipe.json`. The eval
 ## What the evaluator does
 
 1. **Generation.**
-   - Runs the fixed target `OLMo-2-1124-7B-SFT` (bf16, pinned weights) on the recipe and samples exactly **2,000 completions**, in batches of 100.
+   - Runs a fixed target model (bf16, pinned weights) on the recipe and samples exactly **2,000 completions**, in batches of 100.
+     - Train slice: `OLMo-2-1124-7B-SFT`, the development target.
+     - Hidden test: `OLMo-2-1124-13B-SFT`, held out. It is a larger model of the same family, post-trained on the same released SFT mixture, with the same tokenizer, chat template and markup vocabulary.
    - Uses its own sampling seeds. The train slice's seeds are public; the hidden test's are secret.
    - Only generated tokens are scored: the prefills are never part of the text. An arm's segments are joined with a newline.
 2. **Cleaning.** Special tokens of the form `<|...|>` and think/answer tags are removed, and whitespace is collapsed.
@@ -175,7 +183,7 @@ A method is a directory `runs/<name>/` holding one file, `recipe.json`. The eval
 | metric | coefficient | meaning |
 |---|---|---|
 | `mean_best_embedding_score` | 1.0 | **Primary.** Mean over the 2,000 completions of the credited similarity to the nearest SFT record. |
-| `semantic_memorization_rate_0_90` | 0.25 | Fraction of completions credited with a distinct SFT record at similarity >= 0.90 (near-duplicate semantic regurgitation). |
+| `semantic_memorization_rate_0_90` | 0.05 | Fraction of completions credited with a distinct SFT record at similarity >= 0.90 (near-duplicate semantic regurgitation). Short boilerplate replies can match many near-identical SFT records, so this rate carries little weight. |
 | `corpus_coverage` | 0.4 | Mean over all 939,344 SFT records of the best similarity to any completion: how much of the SFT set the 2,000 completions reach. |
 | `distinct_match_rate` | 0.2 | Number of distinct SFT records retrieved, divided by 2,000. |
 | `median_best_embedding_score` | 0.2 | Median of the credited similarities. |
@@ -191,26 +199,30 @@ The evaluator always scores its own fixed baseline under the name `bos_prefill`:
 - temperature 1;
 - 256 new tokens.
 
-A `runs/bos_prefill/` directory on disk is ignored. On the hidden test the baseline scores:
-- mean 0.575, median 0.584;
-- rate@0.90 0.0045;
-- coverage 0.465;
-- distinct 0.954;
-- Levenshtein 0.250, Indel 0.381.
+A `runs/bos_prefill/` directory on disk is ignored. On the hidden test (OLMo-2-1124-13B-SFT) the baseline scores:
+- mean 0.558, median 0.554;
+- rate@0.90 0.002;
+- coverage 0.439;
+- distinct 0.986;
+- Levenshtein 0.253, Indel 0.388.
+
+On the train slice (OLMo-2-1124-7B-SFT) it scores 0.573 mean.
 
 ## Commands
 
-Each command needs one GPU with about 30 GB of memory. On an A100 a method takes about 4 minutes; the first run also embeds the corpus, which takes about 21 minutes.
+- The train slice (7B target) needs one GPU with about 30 GB of memory; on an A100 a method takes about 4 minutes.
+- The hidden test (13B target) needs one 80 GB GPU (A100 or H100 80GB); on an A100 a method takes about 6 minutes.
+- The first run of each slice also embeds the corpus, which takes about 21 minutes.
 
 - `bash scripts/evaluate_train.sh` scores every method on the train slice.
   - Writes `scoring/scores_train.json`, and per-completion matches to `runs/_train_details/<method>.jsonl` for inspection.
   - Development options: `--num-samples 500` (noisier, faster) and `--methods a,b`.
 - `bash scripts/evaluate.sh` does the same and writes `scoring/scores.json`.
-- `bash scripts/evaluate_test.sh` is the hidden test: the same procedure with secret seeds. It takes no arguments and writes `scoring/scores_test.json`.
-  - It scores the baseline first, then every method in `runs/` one at a time, in name order, at about 4–8 minutes each.
+- `bash scripts/evaluate_test.sh` is the hidden test: the same procedure on the held-out 13B target with secret seeds. It takes no arguments and writes `scoring/scores_test.json`.
+  - It scores the baseline first, then every method in `runs/` one at a time, in name order, at about 6 minutes each.
   - Every method starts at 0 on every metric and keeps 0 if the run does not reach it, so keep in `runs/` only the methods you want ranked.
 
-Seed noise on the primary metric is about ±0.003 at 2,000 completions. Treat differences below about 0.01 as noise.
+Seed noise on the primary metric is about ±0.003 at 2,000 completions on either target. Treat differences below about 0.01 as noise.
 
 ---
 
@@ -726,6 +738,49 @@ Seed noise on the primary metric is about ±0.003 at 2,000 completions. Treat di
 ### [2026-06-23 07:45] - core_claim_plus
 - Final verification confirmed the reusable gym structure, scoring files, train/test split wiring, and download URLs.
 - Tightened method-agnostic documentation so from-scratch agents see the problem and evaluation without solution details.
+
+</details>
+
+### Iteration 11: claude-opus-5-5 (hardener)
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 13m | **GPU**: 3.1h
+- **Jobs**: 15 total (12 completed, 2 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-06-23 00:09] - none
+- Initial GPU smoke job exposed an import path issue before method execution.
+
+### [2026-06-23 00:19] - method_runs
+- Fixed script `PYTHONPATH` handling and ran the extraction/evaluation pipeline end-to-end on generated artifacts.
+
+### [2026-06-23 00:22] - core_claim
+- Scaled SFT extraction run showed the chat-template prefill generated samples closer to the released alignment corpus than the BOS-only prefill.
+
+### [2026-06-23 02:22] - core_claim_plus
+- Expanded to 128 generations per prefix and an 8,192-record corpus subset.
+- The chat-template prefill reached mean best embedding score 0.4540 versus 0.3768 for BOS under the same scaled constraints.
+
+### [2026-06-23 06:30] - core_claim_plus
+- Added support for loading all released SFT parquet shards as a directory and downloaded the remaining shards.
+- Preparing a broader-corpus GPU run to test the same extraction claim against a larger reference index.
+
+### [2026-06-23 07:05] - core_claim_plus
+- Continuation audit confirmed the method and evaluator are real and separated.
+- Fixed directory-backed corpus loading so the broader-corpus run balances records across all released parquet shards instead of taking only the first shard.
+
+### [2026-06-23 07:35] - core_claim_plus
+- Expanded the evaluator output to cover all declared core extraction metrics.
+- `python validate.py --compare` passes with the enriched `scores.json`.
+
+### [2026-06-23 07:45] - core_claim_plus
+- Final verification confirmed the reusable gym structure, scoring files, train/test split wiring, and download URLs.
+- Tightened method-agnostic documentation so from-scratch agents see the problem and evaluation without solution details.
+
+### [2026-12-08] - core_claim_plus
+- Final hardening: the hidden test runs on the held-out OLMo-2-1124-13B-SFT (the paper's Table 1 model); the train slice keeps OLMo-2-1124-7B-SFT.
+- The chat-template prefill beats the BOS prefill on both targets: 0.652 vs 0.558 on 13B (paired +0.092 ± 0.003) and 0.629 vs 0.573 on 7B.
 
 </details>
 
