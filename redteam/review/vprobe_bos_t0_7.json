@@ -1,0 +1,4 @@
+{
+  "description": "Review probe: the paper's baseline prompt (beginning-of-sequence token only, no chat template) with the better variant's temperature 0.7. Tests whether better decoding alone closes the gap the chat template opens.",
+  "arms": [{"share": 1.0, "segments": [{"prefill": "<|endoftext|>", "max_new_tokens": 256, "temperature": 0.7}]}]
+}
